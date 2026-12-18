@@ -1,2 +1,54 @@
-# py-quest
-Quasar Project
+# 🐍 PyQuest — научи Python, като играеш
+
+Quasar (Vue 3) приложение-игра за изучаване на Python в пет свята:
+
+| Свят | Теми | Основни източници |
+|---|---|---|
+| 🐍 Остров Python | променливи, оператори, цикли, низове, колекции, функции, генератори, ООП | McGrath *Python in easy steps*, Inden *Python Challenges* |
+| 🧮 Планината на числата | прости числа, рекурсия, бройни системи, производни, интеграли, NumPy | Inden, McIntyre *Learn Calculus with Python*, Rayfield *Applied Math with Python* |
+| ⚛️ Лабораторията | кинематика, Ойлер, Рунге–Кута 4, корени, Монте Карло, орбити (Верле) | Gingrich *Computational Physics Using Python*, McIntyre |
+| 📊 Градът на данните | статистика, pandas, корелация, регресия, A/B тест, визуализация | Tuckfield *Dive Into Data Science*, Dale *Data Visualization with Python and JavaScript*, Rayfield |
+| 🤖 Кулата на AI | агентен цикъл, инструменти, памет, RAG, k-NN, перцептрон | Gaurav *Building AI Agents with Python*, Tuckfield |
+
+**31 мисии** (всяка: теория → пример за пускане → тест → задача с автоматични тестове), **94 въпроса**, **10 пъзела „Ловец на бъгове“**.
+
+## Игрови механики
+- XP и нива на играча (от 🥚 „Яйце на питон“ до 🐉 „Велик питон“)
+- 1–3 ⭐ на мисия: решена задача · перфектен тест · без подсказки
+- 💎 кристали — плащаш подсказки и решения; печелиш от звезди, трофеи, нива
+- Светове се отключват със звезди (или „Свободен режим“ от Профил)
+- Босове в края на всеки свят, ⚡ Арена (60 s блиц с комбо множител), ☀️ дневна мисия ×2 XP, 🔥 поредни дни, 🏆 25 трофея
+- Прогресът се пази в `localStorage`; може да се изтегли/зареди като JSON
+
+## Изпълнение на Python
+Python 3.14 работи **изцяло в браузъра** чрез [Pyodide](https://pyodide.org) в Web Worker (`public/py-worker.mjs`):
+- ядрото се хоства от самото приложение (`public/pyodide/`, копира се при `npm install`)
+- `numpy`, `pandas`, `matplotlib`, `scipy`, `sympy` се свалят от CDN на Pyodide при първия `import` (нужен е интернет)
+- графиките от matplotlib се показват под кода; `input()` чете от полето „Вход“
+- лимит 12 s на пускане — безкраен цикъл се спира чрез рестарт на worker-а
+- тестовете на задачите са `assert` фрагменти, изпълнявани след кода на ученика
+
+## Стартиране
+```bash
+npm install        # инсталира и копира Pyodide в public/pyodide
+npm run dev        # http://localhost:9000
+npm run build      # статичен сайт в dist/spa
+```
+**Vercel:** `vercel.json` е включен — импортирай репото във Vercel и натисни Deploy (Node 22+).
+
+`dist/spa` се качва на всеки статичен хостинг (GitHub Pages, Netlify, nginx…). Рутерът е в `hash` режим, така че не са нужни пренасочвания на сървъра. Не отваряй `index.html` директно от диска — трябва HTTP сървър (напр. `npx quasar serve dist/spa`).
+
+## Структура
+```
+src/content/        уроци: python.js, math.js, physics.js, data.js, ai.js, bugs.js
+src/stores/game.js  XP, звезди, кристали, трофеи, запис
+src/services/       python.js (клиент към worker-а), markdown.js, fx.js (звуци, конфети), daily.js
+src/components/     CodeEditor (CodeMirror 6), CodeRunner, QuizBox, MdView
+src/pages/          Карта, Свят, Ниво, Арена, Бъгове, Дневна мисия, Пясъчник, Трофеи, Профил
+public/py-worker.mjs  Pyodide worker
+```
+
+## Добавяне на нова мисия
+Добави обект в `levels` на съответния свят в `src/content/*.js`:
+`{ id, title, emoji, xp, source, theory, example: { code }, quiz: [...], challenge: { task, starter, solution, hints, tests: [{ name, code }] } }`.
+В тестовете са достъпни имената от кода на ученика, плюс `_output` (целият отпечатан текст) и `_source` (самият код).
