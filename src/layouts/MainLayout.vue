@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh lpR fFf" class="game-bg">
+  <q-layout view="hHh LpR fFf" class="game-bg">
     <q-header class="game-header">
       <q-toolbar class="q-py-xs">
         <q-btn flat dense round icon="menu" :aria-label="t('nav.menu')" class="lt-md" @click="drawer = !drawer" />
@@ -66,6 +66,7 @@
       </q-list>
       <div class="q-pa-md text-caption text-grey-7">
         <q-icon name="memory" /> {{ t('py.label') }}: {{ pyLabel }}
+        <div class="q-mt-xs">PyQuest v1.2 · {{ builtLabel }}</div>
       </div>
     </q-drawer>
 
@@ -83,7 +84,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGameStore } from '@/stores/game'
-import { bugs } from '@/content'
+import { bugs, contentBuiltAt } from '@/content'
 import { useContent } from '@/composables/content'
 import { pyState, warmUp } from '@/services/python'
 import { setLocale } from '@/boot/i18n'
@@ -103,6 +104,7 @@ const nav = computed(() => [
   { to: '/profile', emoji: '⚙️', label: t('nav.profile') }
 ])
 
+const builtLabel = contentBuiltAt ? new Date(contentBuiltAt).toLocaleString(locale.value === 'bg' ? 'bg-BG' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''
 const pyLabel = computed(() => pyState.status === 'ready' ? t('py.ready', { v: pyState.version }) : t('py.' + pyState.status))
 
 onMounted(() => {

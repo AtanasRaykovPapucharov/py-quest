@@ -1,26 +1,20 @@
-import python from './python'
-import math from './math'
-import physics from './physics'
-import data from './data'
-import ai from './ai'
-import rawBugs from './bugs'
-import { localize, LOCALES } from './i18n'
+// Lesson content is authored bilingually in python.js, math.js, … (with L('bg', 'en'))
+// and compiled to plain JSON by scripts/build-content.mjs. The app only reads the JSON.
+import bg from './generated/bg.json'
+import en from './generated/en.json'
 
-const RAW = { worlds: [python, math, physics, data, ai], bugs: rawBugs }
-const cache = {}
+const CONTENT = { bg, en }
 
-/** All lesson content resolved for one language ('bg' | 'en'). */
+/** All lesson content for one language ('bg' | 'en'). */
 export function contentFor (locale) {
-  const loc = LOCALES.includes(locale) ? locale : 'bg'
-  if (!cache[loc]) cache[loc] = localize(RAW, loc)
-  return cache[loc]
+  return CONTENT[locale] || CONTENT.bg
 }
 
 // Language-independent structure (ids, xp, counts) — used by the game store.
-const base = contentFor('bg')
-export const worlds = base.worlds
-export const bugs = base.bugs
+export const worlds = bg.worlds
+export const bugs = bg.bugs
 export const totalLevels = worlds.reduce((n, w) => n + w.levels.length, 0)
+export const contentBuiltAt = bg.meta?.builtAt || ''
 
 export function levelKey (worldId, levelId) {
   return `${worldId}/${levelId}`

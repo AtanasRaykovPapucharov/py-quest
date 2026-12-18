@@ -1,7 +1,7 @@
 // World 4 — Data analysis / Анализ на данни
 // Sources: B. Tuckfield "Dive Into Data Science" (2023); K. Dale "Data Visualization with Python and JavaScript" (2nd ed., 2023);
 // B. Rayfield "Applied Math with Python" (2026, ch. 2, 3, 7); free: pandas & matplotlib docs, Wikipedia
-import { L, py, md } from './i18n'
+import { L, py, md } from './i18n.js'
 
 export default {
   id: 'data',

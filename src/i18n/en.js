@@ -66,6 +66,7 @@ export default {
     tryMore: 'I’ll keep trying', show: 'Show it', solutionShown: 'The solution is in the editor. Read it line by line and run it!',
     allPass: 'All tests pass! 🎯', bossDown: 'The boss is defeated!', missionDone: 'Mission complete!',
     starSolved: 'Task solved', starQuiz: 'Every quiz answer correct', starNoHelp: 'No hints',
+    noTheory: '⚠️ The theory text did not load. Reload with Ctrl+Shift+R; if that does not help, send a screenshot of the console (F12).',
     stay: 'Stay and improve', nextMission: 'Next mission'
   },
   arena: {

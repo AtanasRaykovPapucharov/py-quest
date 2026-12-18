@@ -1,4 +1,14 @@
 // PyQuest — global styles
+
+// Bundled colour emoji (Noto Emoji, COLRv1, subset to the icons the app uses — ~75 KB).
+// Placed after Apple Color Emoji (macOS/iOS have every icon) and before the system
+// Windows/Linux fonts, whose older versions lack icons such as 🧠 🧰 🧩 🧬 and flags.
+@font-face {
+  font-family: 'PyQuest Emoji';
+  src: url('../assets/fonts/pyquest-emoji.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+00A9, U+00AE, U+200D, U+203C-3299, U+FE0F, U+1F000-1FAFF;
+}
 :root {
   --bg: #0b1020;
   --panel: #121a2f;
@@ -13,11 +23,11 @@
 body {
   background: var(--bg);
   color: #e8edff;
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif, 'Apple Color Emoji', 'PyQuest Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
 }
 
 code, .mono {
-  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace, 'Apple Color Emoji', 'PyQuest Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
 }
 
 .game-bg {
@@ -209,17 +219,17 @@ code, .mono {
 .star-list { max-width: 280px; margin: 0 auto; line-height: 1.9; }
 
 // ---------- markdown
-.md { font-size: 16px; line-height: 1.65; }
-.md p { margin: 0 0 12px; }
-.md ul, .md ol { padding-left: 22px; margin: 0 0 12px; }
-.md li { margin-bottom: 4px; }
-.md code { background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 6px; font-size: 0.92em; color: #ffe08a; }
+.lesson-text { font-size: 16px; line-height: 1.65; }
+.lesson-text p { margin: 0 0 12px; }
+.lesson-text ul, .lesson-text ol { padding-left: 22px; margin: 0 0 12px; }
+.lesson-text li { margin-bottom: 4px; }
+.lesson-text code { background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 6px; font-size: 0.92em; color: #ffe08a; }
 .md-pre {
   background: #070b16;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 16px;
-  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-family: 'JetBrains Mono', Consolas, monospace, 'Apple Color Emoji', 'PyQuest Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
   font-size: 14px;
   color: #bfe3ff;
   overflow-x: auto;
@@ -229,7 +239,7 @@ code, .mono {
 .md-table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .md-table th, .md-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
 .md-table th { background: rgba(255, 255, 255, 0.05); }
-.md strong { color: #fff; }
+.lesson-text strong { color: #fff; }
 
 // ---------- quiz & arena
 .option .q-btn__content { justify-content: flex-start; flex-wrap: nowrap; text-align: left; }
@@ -327,14 +337,50 @@ code, .mono {
 .lang-switch button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
 
 // ---------- richer lesson text
-.md h5 { font-size: 18px; font-weight: 800; margin: 22px 0 8px; line-height: 1.3; color: #fff; }
-.md h5:first-child { margin-top: 0; }
-.md a { color: #8cc8ff; text-decoration: underline; text-underline-offset: 2px; }
-.md a:hover { color: var(--yellow); }
-.md blockquote {
+.lesson-text h5 { font-size: 18px; font-weight: 800; margin: 22px 0 8px; line-height: 1.3; color: #fff; }
+.lesson-text h5:first-child { margin-top: 0; }
+.lesson-text a { color: #8cc8ff; text-decoration: underline; text-underline-offset: 2px; }
+.lesson-text a:hover { color: var(--yellow); }
+.lesson-text blockquote {
   margin: 0 0 14px;
   padding: 10px 14px;
   border-left: 4px solid var(--yellow);
   background: rgba(255, 212, 59, 0.07);
   border-radius: 0 10px 10px 0;
 }
+
+// ---------- lesson panels (plain sections, gentle fade-in)
+.tab-section { animation: fadeUp 0.22s ease-out; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lesson-text { color: #e8edff; min-height: 1em; }
+.md-plain { white-space: pre-wrap; font-family: inherit; font-size: 16px; line-height: 1.6; margin: 0; }
+
+// ---------- light, airy scrollbars everywhere
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 180, 230, 0.22) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(160, 180, 230, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.2s;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 212, 59, 0.45); }
+*::-webkit-scrollbar-button { display: none; }
+// code editor & console get an even finer bar
+.cm-scroller::-webkit-scrollbar, .console-body::-webkit-scrollbar, .md-pre::-webkit-scrollbar, .md-table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+.cm-scroller, .console-body, .md-pre, .md-table-wrap { scrollbar-color: rgba(160, 180, 230, 0.16) transparent; }
+// Quasar's own scroll areas (drawer etc.)
+.q-scrollarea__thumb { width: 6px !important; border-radius: 999px; background: rgba(160, 180, 230, 0.35) !important; opacity: 0.4 !important; }
+.q-scrollarea__thumb:hover { opacity: 0.8 !important; }
+@media (prefers-reduced-motion: reduce) { .tab-section { animation: none; } }
+
+// emoji everywhere use the bundled colour font
+.q-notification, .q-btn, .q-item, .q-tab, .q-field, .q-badge { font-family: inherit; }
+
+.md-missing { color: #ffe08a; background: rgba(255, 212, 59, 0.08); border-radius: 10px; padding: 12px 14px; }

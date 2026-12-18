@@ -1,7 +1,7 @@
 // World 5 — Artificial intelligence / Изкуствен интелект
 // Sources: K. Gaurav "Building AI Agents with Python" (2026);
 // B. Tuckfield "Dive Into Data Science" (2023, ch. 5, 6, 9); free: arXiv papers (ReAct, RAG), scikit-learn docs, Wikipedia
-import { L, py, md } from './i18n'
+import { L, py, md } from './i18n.js'
 
 export default {
   id: 'ai',

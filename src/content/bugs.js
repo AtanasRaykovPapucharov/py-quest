@@ -1,6 +1,6 @@
 // Bug hunt — short "fix the bug" puzzles / Ловец на бъгове
 // Error kinds follow McGrath, ch. 1 "Correcting errors" (syntax, runtime, semantic)
-import { L, py } from './i18n'
+import { L, py } from './i18n.js'
 
 export default [
   {

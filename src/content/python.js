@@ -1,7 +1,7 @@
 // World 1 — Python basics / Основи на Python
 // Sources: M. McGrath "Python in easy steps" (3rd ed., 2025); M. Inden "Python Challenges" (2022);
 // free: docs.python.org (official tutorial)
-import { L, py, md } from './i18n'
+import { L, py, md } from './i18n.js'
 
 export default {
   id: 'python',

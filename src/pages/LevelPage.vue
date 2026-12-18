@@ -24,8 +24,8 @@
         <q-tab name="challenge" :icon="level.boss ? 'local_fire_department' : 'flag'" :label="(level.boss ? t('level.tabBoss') : t('level.tabMission')) + (prog.challenge ? ' ✓' : '')" />
       </q-tabs>
 
-      <q-tab-panels v-model="tab" animated class="bg-transparent q-mt-md">
-        <q-tab-panel name="theory" class="q-pa-none">
+      <div class="q-mt-md">
+        <section v-if="tab === 'theory'" class="tab-section">
           <div class="panel-card">
             <MdView :text="level.theory" />
             <div class="source-note">{{ t('level.sourceNote', { src: level.source }) }}</div>
@@ -33,9 +33,9 @@
           <div class="text-right q-mt-md">
             <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="t('level.understood')" @click="doneTheory" />
           </div>
-        </q-tab-panel>
+        </section>
 
-        <q-tab-panel name="example" class="q-pa-none">
+        <section v-if="tab === 'example'" class="tab-section">
           <div class="panel-card">
             <div class="text-body1 q-mb-sm">{{ t('level.exampleIntro') }}</div>
             <CodeRunner :initial="level.example.code" :stdin="level.example.stdin || ''" min-height="260px" @result="onExample" />
@@ -43,18 +43,18 @@
           <div class="text-right q-mt-md">
             <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="t('level.toQuiz')" @click="tab = 'quiz'" />
           </div>
-        </q-tab-panel>
+        </section>
 
-        <q-tab-panel name="quiz" class="q-pa-none">
+        <section v-if="tab === 'quiz'" class="tab-section">
           <div class="panel-card">
             <QuizBox :key="quizKey" :questions="level.quiz" @finished="onQuiz" />
           </div>
           <div class="text-right q-mt-md">
             <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="level.boss ? t('level.toBoss') : t('level.toMission')" @click="tab = 'challenge'" />
           </div>
-        </q-tab-panel>
+        </section>
 
-        <q-tab-panel name="challenge" class="q-pa-none">
+        <section v-if="tab === 'challenge'" class="tab-section">
           <div class="panel-card" :class="{ 'boss-card': level.boss }">
             <div v-if="level.boss" class="boss-banner">{{ t('level.bossBanner', { xp: level.xp }) }}</div>
             <MdView :text="level.challenge.task" />
@@ -74,8 +74,8 @@
               :draft-key="`${world.id}/${level.id}`" min-height="280px" @result="onChallenge"
             />
           </div>
-        </q-tab-panel>
-      </q-tab-panels>
+        </section>
+      </div>
     </template>
 
     <q-dialog v-model="victory" transition-show="scale">

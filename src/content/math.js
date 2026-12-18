@@ -1,7 +1,7 @@
 // World 2 — Maths with Python / Математика с Python
 // Sources: M. Inden "Python Challenges" (ch. 2, 3); N. McIntyre "Learn Calculus with Python" (2027);
 // B. Rayfield "Applied Math with Python" (2026); free: Wikipedia, 3Blue1Brown, numpy.org
-import { L, py, md } from './i18n'
+import { L, py, md } from './i18n.js'
 
 export default {
   id: 'math',

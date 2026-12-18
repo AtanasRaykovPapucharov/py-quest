@@ -177,7 +177,7 @@ defineExpose({ setCode: (c) => { code.value = c }, run })
 .console-body {
   margin: 0;
   padding: 10px 14px;
-  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-family: 'JetBrains Mono', Consolas, monospace, 'Apple Color Emoji', 'PyQuest Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
   font-size: 13.5px;
   white-space: pre-wrap;
   word-break: break-word;

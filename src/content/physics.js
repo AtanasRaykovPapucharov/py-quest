@@ -1,7 +1,7 @@
 // World 3 — Computational physics / Изчислителна физика
 // Sources: D. Gingrich "Computational Physics Using Python" (2026);
 // N. McIntyre "Learn Calculus with Python" (ch. 5 — Euler, gravity, n bodies); free: Wikipedia, SciPy docs
-import { L, py, md } from './i18n'
+import { L, py, md } from './i18n.js'
 
 export default {
   id: 'physics',

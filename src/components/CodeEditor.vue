@@ -43,7 +43,7 @@ onMounted(() => {
         }),
         EditorView.theme({
           '&': { fontSize: '14px', borderRadius: '12px' },
-          '.cm-scroller': { fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace", minHeight: props.minHeight },
+          '.cm-scroller': { fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace, 'Apple Color Emoji', 'PyQuest Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'", minHeight: props.minHeight },
           '.cm-gutters': { borderRadius: '12px 0 0 12px' }
         })
       ]
