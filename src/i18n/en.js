@@ -43,7 +43,7 @@ export default {
   },
   home: {
     welcome: 'Welcome, {name}', title: 'Learn Python by playing.',
-    sub: 'Five worlds, {n} missions and real Python in your browser. Write code, beat bosses, collect stars and unlock new territory — from your first print() to your own AI agent.',
+    sub: 'Six worlds, {n} missions and real Python in your browser. Write code, beat bosses, collect stars and unlock new territory — from your first print() to your own AI agent.',
     continue: 'Continue', start: 'Start the adventure', arena: 'Arena', next: 'Next: {world} → {level}',
     toLevel: 'XP to level {n}', missions: 'missions', stars: 'stars', trophies: 'trophies',
     daily: 'Daily quest: {title}', dailyDone: 'Done for today. Come back tomorrow for a new one!', dailyTodo: 'Double XP and +10 💎 — today only.',
@@ -113,6 +113,7 @@ export default {
     three_stars: { t: 'Perfectionist', d: 'Earn 3 stars on a level.' },
     no_hints: { t: 'I can do it myself', d: 'Solve 5 challenges with no hints.' },
     perfect_quiz: { t: 'Top of the class', d: 'Answer every question in a quiz correctly.' },
+    world_logic: { t: 'Gatekeeper', d: 'Finish every level of The Logic Gate.' },
     world_python: { t: 'Lord of the island', d: 'Finish every level of Python Island.' },
     world_math: { t: 'Summit conqueror', d: 'Finish Number Mountain.' },
     world_physics: { t: 'Lab assistant', d: 'Finish the Laboratory.' },

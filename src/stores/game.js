@@ -49,6 +49,7 @@ export const ACHIEVEMENTS = [
   { id: 'three-stars', icon: '🌟' },
   { id: 'no-hints', icon: '🧘' },
   { id: 'perfect-quiz', icon: '🎓' },
+  { id: 'world-logic', icon: '🔌' },
   { id: 'world-python', icon: '🐍' },
   { id: 'world-math', icon: '🧮' },
   { id: 'world-physics', icon: '⚛️' },

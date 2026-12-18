@@ -2,6 +2,7 @@
 // The app loads only the generated JSON, so no lesson text is processed at runtime.
 // Run: npm run content   (also runs automatically before dev and build)
 import { writeFileSync, mkdirSync } from 'node:fs'
+import logic from '../src/content/logic.js'
 import python from '../src/content/python.js'
 import math from '../src/content/math.js'
 import physics from '../src/content/physics.js'
@@ -14,6 +15,7 @@ import xMath from '../src/content/extra/math.js'
 import xPhysics from '../src/content/extra/physics.js'
 import xData from '../src/content/extra/data.js'
 import xAi from '../src/content/extra/ai.js'
+import pLogic from '../src/content/practice/logic.js'
 import pPython from '../src/content/practice/python.js'
 import pMath from '../src/content/practice/math.js'
 import pPhysics from '../src/content/practice/physics.js'
@@ -42,6 +44,7 @@ function assemble (world, extras, practice) {
 
 const raw = {
   worlds: [
+    assemble(logic, [], pLogic),
     assemble(python, xPython, pPython),
     assemble(math, xMath, pMath),
     assemble(physics, xPhysics, pPhysics),

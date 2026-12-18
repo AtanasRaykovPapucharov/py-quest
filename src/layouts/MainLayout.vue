@@ -66,7 +66,7 @@
       </q-list>
       <div class="q-pa-md text-caption text-grey-7">
         <q-icon name="memory" /> {{ t('py.label') }}: {{ pyLabel }}
-        <div class="q-mt-xs">PyQuest v1.3 · {{ builtLabel }}</div>
+        <div class="q-mt-xs">PyQuest v1.4 · {{ builtLabel }}</div>
       </div>
     </q-drawer>
 
