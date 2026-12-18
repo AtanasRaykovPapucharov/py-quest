@@ -47,7 +47,7 @@ import { useGameStore } from '@/stores/game'
 import { playSound } from '@/services/fx'
 
 const props = defineProps({ questions: { type: Array, required: true } })
-const emit = defineEmits(['finished'])
+const emit = defineEmits(['finished', 'answered'])
 const game = useGameStore()
 const { t } = useI18n()
 
@@ -62,6 +62,7 @@ function pick (i) {
   picked.value = i
   const ok = i === q.value.answer
   answers.value.push(ok)
+  emit('answered', { index: idx.value, correct: ok })
   playSound(game.settings.sound, ok ? 'correct' : 'wrong')
 }
 

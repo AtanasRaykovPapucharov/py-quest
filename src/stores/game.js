@@ -1,6 +1,6 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { Notify } from 'quasar'
-import { worlds, bugs, levelKey, totalLevels } from '@/content'
+import { worlds, bugs, levelKey, totalLevels, totalPractice } from '@/content'
 import { playSound } from '@/services/fx'
 import { i18n } from '@/boot/i18n'
 
@@ -20,6 +20,13 @@ export function rankTitle (level) {
 
 export const HINT_COST = 5
 export const SOLUTION_COST = 25
+export const PRACTICE_SOLUTION_COST = 10
+export const PRACTICE_XP = { 2: 20, 3: 35 }
+
+// Spaced repetition (Leitner boxes): a wrong answer sends a question back to box 0,
+// each right answer moves it up one box. Lower boxes come up more often in the arena.
+const BOX_WEIGHT = [8, 4, 2, 1, 0.5]
+const NEW_WEIGHT = 1.5
 
 /** Total XP needed to reach a given level: 0, 100, 300, 600, 1000, … */
 export function achText (id) {
@@ -56,7 +63,10 @@ export const ACHIEVEMENTS = [
   { id: 'daily', icon: '☀️' },
   { id: 'playground-20', icon: '🧪' },
   { id: 'night-owl', icon: '🦉' },
-  { id: 'level-5', icon: '⭐' }
+  { id: 'level-5', icon: '⭐' },
+  { id: 'practice-10', icon: '🏋️' },
+  { id: 'practice-all', icon: '🥇' },
+  { id: 'review-10', icon: '🔁' }
 ]
 
 function today () {
@@ -76,7 +86,9 @@ function defaultState () {
     streak: { count: 0, last: null },
     dailyDone: null,
     achievements: {},
-    stats: { runs: 0, errors: 0, playgroundRuns: 0, noHintSolves: 0 },
+    practiceSolved: {}, // practice id → { at, peeked }
+    qstats: {}, // question id → { box, right, wrong, last }
+    stats: { runs: 0, errors: 0, playgroundRuns: 0, noHintSolves: 0, reviewFixed: 0 },
     settings: { freeMode: false, sound: true },
     drafts: {} // key → code the learner was writing
   }
@@ -109,7 +121,11 @@ export const useGameStore = defineStore('game', {
     },
     totalStars: (s) => Object.values(s.progress).reduce((n, p) => n + (p.stars || 0), 0),
     completedCount: (s) => Object.values(s.progress).filter((p) => p.challenge).length,
-    totalLevels: () => totalLevels
+    totalLevels: () => totalLevels,
+    practiceCount: (s) => Object.values(s.practiceSolved).filter((p) => p.at).length,
+    totalPractice: () => totalPractice,
+    /** Questions answered wrong and not yet answered right twice since. */
+    mistakeIds: (s) => Object.keys(s.qstats).filter((id) => s.qstats[id].wrong > 0 && s.qstats[id].box < 2)
   },
 
   actions: {
@@ -265,6 +281,50 @@ export const useGameStore = defineStore('game', {
       }
       this.save()
       return p.stars
+    },
+
+    solvePractice (id, stars) {
+      const rec = this.practiceSolved[id]
+      if (rec?.at) return false
+      const peeked = !!rec?.peeked
+      this.practiceSolved[id] = { at: Date.now(), peeked }
+      const xp = PRACTICE_XP[stars] || 20
+      this.addXp(peeked ? Math.round(xp / 2) : xp, 'practice')
+      if (!peeked && stars === 3) this.addGems(3)
+      if (this.practiceCount >= 10) this.unlock('practice-10')
+      if (this.practiceCount >= totalPractice) this.unlock('practice-all')
+      this.save()
+      return true
+    },
+    peekPractice (id) {
+      if (!this.practiceSolved[id]) this.practiceSolved[id] = { at: 0, peeked: true }
+      this.save()
+    },
+
+    /** Record one quiz/arena answer for spaced repetition. */
+    recordAnswer (qid, ok) {
+      const s = this.qstats[qid] || { box: 0, right: 0, wrong: 0, last: 0 }
+      const wasMistake = s.wrong > 0 && s.box < 2
+      if (ok) {
+        s.right++
+        s.box = Math.min(s.box + 1, BOX_WEIGHT.length - 1)
+        if (wasMistake && s.box >= 2) {
+          this.stats.reviewFixed++
+          if (this.stats.reviewFixed >= 10) this.unlock('review-10')
+        }
+      } else {
+        s.wrong++
+        s.box = 0
+      }
+      s.last = Date.now()
+      this.qstats[qid] = s
+      this.save()
+    },
+    /** How often a question should come up: missed ones much more often. */
+    qWeight (qid) {
+      const s = this.qstats[qid]
+      if (!s) return NEW_WEIGHT
+      return BOX_WEIGHT[s.box] ?? 1
     },
 
     solveBug (id) {

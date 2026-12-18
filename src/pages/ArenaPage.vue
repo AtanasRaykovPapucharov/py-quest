@@ -15,6 +15,16 @@
             :label="opt.label" @click="filter = opt.id"
           />
         </div>
+        <div class="row justify-center q-mt-md">
+          <q-btn
+            rounded no-caps unelevated :disable="!game.mistakeIds.length"
+            :color="filter === 'mistakes' ? 'negative' : 'grey-9'"
+            @click="filter = 'mistakes'"
+          >
+            {{ t('arena.mistakes') }}<span v-if="game.mistakeIds.length" class="review-badge">{{ game.mistakeIds.length }}</span>
+          </q-btn>
+        </div>
+        <div class="text-caption text-grey-6 q-mt-sm">{{ game.mistakeIds.length ? t('arena.repeatNote') : t('arena.noMistakes') }}</div>
       </div>
       <q-btn unelevated rounded no-caps size="xl" color="secondary" text-color="dark" icon="bolt" :label="t('arena.start')" class="q-mt-md" @click="start" />
       <div class="row justify-center q-gutter-xl q-mt-xl">
@@ -119,9 +129,21 @@ function shuffle (a) {
   return r
 }
 
+// Weighted shuffle (Efraimidis–Spirakis): key = u^(1/w), sort descending.
+// Questions you missed have a bigger weight, so they come up earlier and more often.
+function weightedShuffle (qs) {
+  return qs
+    .map((q) => ({ q, k: Math.pow(Math.random(), 1 / game.qWeight(q.id)) }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.q)
+}
+
 function start () {
-  const qs = allQuestions(locale.value).filter((q) => filter.value === 'all' || q.worldId === filter.value)
-  pool.value = shuffle(qs)
+  if (filter.value === 'mistakes' && !game.mistakeIds.length) filter.value = 'all'
+  const missed = new Set(game.mistakeIds)
+  const qs = allQuestions(locale.value).filter((q) =>
+    filter.value === 'all' || q.worldId === filter.value || (filter.value === 'mistakes' && missed.has(q.id)))
+  pool.value = filter.value === 'mistakes' ? shuffle(qs) : weightedShuffle(qs)
   qIndex.value = 0; score.value = 0; combo.value = 0; bestCombo.value = 0
   right.value = 0; wrong.value = 0; timeLeft.value = DURATION; flash.value = null
   mistakes.value = []; newRecord.value = false
@@ -144,6 +166,7 @@ function showFloat (text, good) {
 
 function answer (i) {
   flash.value = i
+  game.recordAnswer(current.value.id, i === current.value.answer)
   if (i === current.value.answer) {
     combo.value++
     bestCombo.value = Math.max(bestCombo.value, combo.value)

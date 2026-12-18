@@ -384,3 +384,9 @@ code, .mono {
 .q-notification, .q-btn, .q-item, .q-tab, .q-field, .q-badge { font-family: inherit; }
 
 .md-missing { color: #ffe08a; background: rgba(255, 212, 59, 0.08); border-radius: 10px; padding: 12px 14px; }
+
+// Practice tasks (tab 5)
+.practice-card { border-left: 3px solid rgba(255, 212, 59, 0.35); transition: border-color 0.3s; }
+.practice-card.solved { border-left-color: #3ddc97; }
+.practice-stars { color: #ffd43b; letter-spacing: 2px; font-size: 18px; text-shadow: 0 0 10px rgba(255, 212, 59, 0.35); }
+.review-badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: #ff5c7a; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; }

@@ -970,13 +970,12 @@ print(knn_predict(train, (5, 5), 3))`,
         ]
       }
     },
-    // ───────────────────────────────────────────── 6 BOSS
+    // ───────────────────────────────────────────── 6
     {
       id: 'perceptron',
-      title: L('БОС: Първият неврон', 'BOSS: The first neuron'),
+      title: L('Първият неврон', 'The first neuron'),
       emoji: '🧬',
-      boss: true,
-      xp: 170,
+      xp: 120,
       source: L('Tuckfield, гл. 5 „Binary Classification“ (Predicting Binary Outcomes with Logistic Regression) и гл. 6 (Neural Networks)', 'Tuckfield, ch. 5 “Binary Classification” (Predicting Binary Outcomes with Logistic Regression) and ch. 6 (Neural Networks)'),
       theory: L(md`
 ### Изкуственият неврон

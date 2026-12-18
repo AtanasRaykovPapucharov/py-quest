@@ -33,6 +33,7 @@
         <div><b>{{ game.xp }}</b><span>{{ t('profile.xpTotal') }}</span></div>
         <div><b>{{ game.level }}</b><span>{{ t('profile.level') }}</span></div>
         <div><b>{{ game.completedCount }}/{{ game.totalLevels }}</b><span>{{ t('profile.missions') }}</span></div>
+        <div><b>{{ game.practiceCount }}/{{ game.totalPractice }}</b><span>{{ t('profile.practice') }}</span></div>
         <div><b>{{ game.stats.runs }}</b><span>{{ t('profile.runs') }}</span></div>
         <div><b>{{ game.stats.errors }}</b><span>{{ t('profile.errors') }}</span></div>
         <div><b>{{ game.streak.count }}</b><span>{{ t('profile.streak') }}</span></div>

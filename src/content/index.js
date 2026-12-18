@@ -14,6 +14,8 @@ export function contentFor (locale) {
 export const worlds = bg.worlds
 export const bugs = bg.bugs
 export const totalLevels = worlds.reduce((n, w) => n + w.levels.length, 0)
+export const totalPractice = worlds.reduce((n, w) => n + w.levels.reduce((m, l) => m + (l.practice?.length || 0), 0), 0)
+export const totalQuestions = worlds.reduce((n, w) => n + w.levels.reduce((m, l) => m + l.quiz.length, 0), 0)
 export const contentBuiltAt = bg.meta?.builtAt || ''
 
 export function levelKey (worldId, levelId) {
@@ -24,12 +26,17 @@ export function getWorld (id, locale = 'bg') {
   return contentFor(locale).worlds.find((w) => w.id === id)
 }
 
-/** Every quiz question tagged with its world, for the arena. */
+/** Stable id of a quiz question: world/level/index (same in every language). */
+export function questionId (worldId, levelId, index) {
+  return `${worldId}/${levelId}/${index}`
+}
+
+/** Every quiz question tagged with its world and a stable id, for the arena. */
 export function allQuestions (locale = 'bg') {
   const out = []
   for (const w of contentFor(locale).worlds) {
     for (const l of w.levels) {
-      for (const q of l.quiz) out.push({ ...q, worldId: w.id, levelId: l.id, worldTitle: w.title, emoji: w.emoji })
+      l.quiz.forEach((q, i) => out.push({ ...q, id: questionId(w.id, l.id, i), worldId: w.id, levelId: l.id, worldTitle: w.title, emoji: w.emoji }))
     }
   }
   return out

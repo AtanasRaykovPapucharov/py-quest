@@ -22,6 +22,7 @@
         <q-tab name="example" icon="code" :label="t('level.tabExample') + (prog.example ? ' ✓' : '')" />
         <q-tab name="quiz" icon="quiz" :label="t('level.tabQuiz', { n: prog.quizBest, total: level.quiz.length })" />
         <q-tab name="challenge" :icon="level.boss ? 'local_fire_department' : 'flag'" :label="(level.boss ? t('level.tabBoss') : t('level.tabMission')) + (prog.challenge ? ' ✓' : '')" />
+        <q-tab v-if="level.practice?.length" name="practice" icon="fitness_center" :label="t('level.tabPractice', { n: practiceDone, total: level.practice.length })" />
       </q-tabs>
 
       <div class="q-mt-md">
@@ -47,7 +48,7 @@
 
         <section v-if="tab === 'quiz'" class="tab-section">
           <div class="panel-card">
-            <QuizBox :key="quizKey" :questions="level.quiz" @finished="onQuiz" />
+            <QuizBox :key="quizKey" :questions="level.quiz" @answered="onAnswer" @finished="onQuiz" />
           </div>
           <div class="text-right q-mt-md">
             <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="level.boss ? t('level.toBoss') : t('level.toMission')" @click="tab = 'challenge'" />
@@ -72,6 +73,31 @@
             <CodeRunner
               ref="runner" :initial="level.challenge.starter" :tests="level.challenge.tests"
               :draft-key="`${world.id}/${level.id}`" min-height="280px" @result="onChallenge"
+            />
+          </div>
+          <div v-if="prog.challenge && level.practice?.length" class="text-right q-mt-md">
+            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon="fitness_center" :label="t('level.toPractice')" @click="tab = 'practice'" />
+          </div>
+        </section>
+
+        <section v-if="tab === 'practice'" class="tab-section">
+          <div class="text-body2 text-grey-5 q-mb-md">{{ t('level.practiceIntro') }}</div>
+          <div v-for="(p, i) in level.practice" :key="p.id" class="panel-card practice-card q-mb-lg" :class="{ solved: isPracticeSolved(p) }">
+            <div class="row items-center no-wrap q-mb-sm">
+              <span class="practice-stars" :title="t('level.practiceLevel', { n: p.stars })">{{ '★'.repeat(p.stars) }}</span>
+              <div class="text-subtitle1 text-weight-bold q-ml-sm col">{{ p.title }}</div>
+              <q-chip v-if="isPracticeSolved(p)" dense color="positive" text-color="dark" icon="check">{{ t('level.practiceSolved') }}</q-chip>
+              <q-chip v-else dense outline color="secondary">+{{ practiceXp(p) }} XP</q-chip>
+            </div>
+            <MdView :text="p.task" />
+            <div class="row items-center q-gutter-sm q-my-sm">
+              <q-btn v-if="p.hint && !openHints[p.id]" flat rounded no-caps dense color="secondary" icon="lightbulb" :label="t('level.practiceHint')" @click="openHints[p.id] = true" />
+              <q-btn v-if="!isPracticeSolved(p)" flat rounded no-caps dense color="grey-5" icon="visibility" :label="t('level.solution', { cost: PRACTICE_SOLUTION_COST })" @click="peekPractice(p, i)" />
+            </div>
+            <div v-if="p.hint && openHints[p.id]" class="hint">💡 {{ p.hint }}</div>
+            <CodeRunner
+              :ref="(el) => { practiceRunners[i] = el }" :initial="p.starter" :tests="p.tests"
+              :draft-key="`practice/${p.id}`" min-height="200px" @result="(res) => onPractice(p, res)"
             />
           </div>
         </section>
@@ -103,12 +129,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { getWorld, levelKey } from '@/content'
-import { useGameStore, HINT_COST, SOLUTION_COST } from '@/stores/game'
+import { getWorld, levelKey, questionId } from '@/content'
+import { useGameStore, HINT_COST, SOLUTION_COST, PRACTICE_SOLUTION_COST, PRACTICE_XP } from '@/stores/game'
 import { confetti } from '@/services/fx'
 import MdView from '@/components/MdView.vue'
 import CodeRunner from '@/components/CodeRunner.vue'
@@ -130,6 +156,44 @@ const shownHints = ref(Math.min(prog.value.hintsUsed || 0, level.value?.challeng
 const victory = ref(false)
 const quizKey = ref(0)
 const runner = ref(null)
+const practiceRunners = []
+const openHints = reactive({})
+const practiceDone = computed(() => (level.value.practice || []).filter((p) => isPracticeSolved(p)).length)
+
+function isPracticeSolved (p) {
+  return !!game.practiceSolved[p.id]?.at
+}
+function practiceXp (p) {
+  const xp = PRACTICE_XP[p.stars] || 20
+  return game.practiceSolved[p.id]?.peeked ? Math.round(xp / 2) : xp
+}
+function onPractice (p, res) {
+  if (!res.allPassed) return
+  if (game.solvePractice(p.id, p.stars)) {
+    confetti(60)
+    if (practiceDone.value === level.value.practice.length) $q.notify({ message: t('level.practiceAll'), color: 'positive', textColor: 'dark', icon: 'emoji_events' })
+  }
+}
+function peekPractice (p, i) {
+  $q.dialog({
+    title: t('level.sureTitle'),
+    message: t('level.practiceSureMsg', { cost: PRACTICE_SOLUTION_COST }),
+    cancel: { label: t('level.tryMore'), flat: true, noCaps: true },
+    ok: { label: t('level.show'), color: 'secondary', textColor: 'dark', noCaps: true },
+    dark: true
+  }).onOk(() => {
+    if (!game.spendGems(PRACTICE_SOLUTION_COST)) {
+      $q.notify({ message: t('level.noGemsShort'), color: 'negative' })
+      return
+    }
+    game.peekPractice(p.id)
+    practiceRunners[i]?.setCode(p.solution)
+  })
+}
+
+function onAnswer ({ index, correct }) {
+  game.recordAnswer(questionId(world.value.id, level.value.id, index), correct)
+}
 
 function doneTheory () {
   game.markTheory(world.value.id, level.value.id)

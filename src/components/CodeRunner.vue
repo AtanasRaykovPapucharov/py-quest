@@ -9,7 +9,7 @@
         :loading="busy" @click="run"
       >
         <template #loading>
-          <q-spinner-dots class="q-mr-sm" /> {{ pyState.status === 'loading' ? t('runner.loadingPy') : t('runner.running') }}
+          <q-spinner-dots /><span v-if="pyState.status === 'loading'" class="q-ml-sm">{{ t('runner.loadingPy') }}</span>
         </template>
       </q-btn>
       <q-btn v-if="busy" flat rounded no-caps color="negative" icon="stop" :label="t('runner.stop')" @click="stopRun" />
