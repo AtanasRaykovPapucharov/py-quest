@@ -1,10 +1,10 @@
 <template>
   <q-page v-if="level" class="page-wrap level-page" :style="{ '--wc': world.color }">
     <div class="level-top">
-      <q-btn flat round icon="arrow_back" :to="`/world/${world.id}`" aria-label="Към картата" />
+      <q-btn flat round icon="arrow_back" :to="`/world/${world.id}`" :aria-label="t('level.toMap')" />
       <div class="level-emoji" :class="{ boss: level.boss }">{{ level.emoji }}</div>
       <div class="col">
-        <div class="text-caption text-grey-5">{{ world.emoji }} {{ world.title }} · Мисия {{ index + 1 }}/{{ world.levels.length }}</div>
+        <div class="text-caption text-grey-5">{{ world.emoji }} {{ world.title }} · {{ t('level.mission', { n: index + 1, total: world.levels.length }) }}</div>
         <h1 class="level-h1">{{ level.title }}</h1>
       </div>
       <div class="node-stars big">
@@ -13,35 +13,35 @@
     </div>
 
     <div v-if="!game.isLevelUnlocked(world.id, level.id)" class="locked-panel">
-      🔒 Първо завърши предишната мисия.
+      {{ t('level.locked') }}
     </div>
 
     <template v-else>
       <q-tabs v-model="tab" dense no-caps align="left" class="level-tabs" active-color="secondary" indicator-color="secondary" inline-label outside-arrows mobile-arrows>
-        <q-tab name="theory" icon="menu_book" :label="'1. Теория' + (prog.theory ? ' ✓' : '')" />
-        <q-tab name="example" icon="code" :label="'2. Пример' + (prog.example ? ' ✓' : '')" />
-        <q-tab name="quiz" icon="quiz" :label="`3. Тест ${prog.quizBest}/${level.quiz.length}`" />
-        <q-tab name="challenge" :icon="level.boss ? 'local_fire_department' : 'flag'" :label="(level.boss ? '4. Бос' : '4. Мисия') + (prog.challenge ? ' ✓' : '')" />
+        <q-tab name="theory" icon="menu_book" :label="t('level.tabTheory') + (prog.theory ? ' ✓' : '')" />
+        <q-tab name="example" icon="code" :label="t('level.tabExample') + (prog.example ? ' ✓' : '')" />
+        <q-tab name="quiz" icon="quiz" :label="t('level.tabQuiz', { n: prog.quizBest, total: level.quiz.length })" />
+        <q-tab name="challenge" :icon="level.boss ? 'local_fire_department' : 'flag'" :label="(level.boss ? t('level.tabBoss') : t('level.tabMission')) + (prog.challenge ? ' ✓' : '')" />
       </q-tabs>
 
       <q-tab-panels v-model="tab" animated class="bg-transparent q-mt-md">
         <q-tab-panel name="theory" class="q-pa-none">
           <div class="panel-card">
             <MdView :text="level.theory" />
-            <div class="source-note">📖 По: {{ level.source }}</div>
+            <div class="source-note">{{ t('level.sourceNote', { src: level.source }) }}</div>
           </div>
           <div class="text-right q-mt-md">
-            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" label="Разбрах — към примера" @click="doneTheory" />
+            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="t('level.understood')" @click="doneTheory" />
           </div>
         </q-tab-panel>
 
         <q-tab-panel name="example" class="q-pa-none">
           <div class="panel-card">
-            <div class="text-body1 q-mb-sm">Пусни примера, после го <b>промени</b> и виж какво става. Експериментирането е най-бързият начин да научиш.</div>
+            <div class="text-body1 q-mb-sm">{{ t('level.exampleIntro') }}</div>
             <CodeRunner :initial="level.example.code" :stdin="level.example.stdin || ''" min-height="260px" @result="onExample" />
           </div>
           <div class="text-right q-mt-md">
-            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" label="Към теста" @click="tab = 'quiz'" />
+            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="t('level.toQuiz')" @click="tab = 'quiz'" />
           </div>
         </q-tab-panel>
 
@@ -50,22 +50,22 @@
             <QuizBox :key="quizKey" :questions="level.quiz" @finished="onQuiz" />
           </div>
           <div class="text-right q-mt-md">
-            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="level.boss ? 'Към боса!' : 'Към мисията'" @click="tab = 'challenge'" />
+            <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="level.boss ? t('level.toBoss') : t('level.toMission')" @click="tab = 'challenge'" />
           </div>
         </q-tab-panel>
 
         <q-tab-panel name="challenge" class="q-pa-none">
           <div class="panel-card" :class="{ 'boss-card': level.boss }">
-            <div v-if="level.boss" class="boss-banner">🔥 БОС БИТКА · +{{ level.xp }} XP</div>
+            <div v-if="level.boss" class="boss-banner">{{ t('level.bossBanner', { xp: level.xp }) }}</div>
             <MdView :text="level.challenge.task" />
 
             <div class="row items-center q-gutter-sm q-my-md">
               <q-btn
                 v-if="shownHints < level.challenge.hints.length" outline rounded no-caps color="secondary" icon="lightbulb"
-                :label="`Подсказка (${HINT_COST} 💎)`" @click="buyHint"
+                :label="t('level.hint', { cost: HINT_COST })" @click="buyHint"
               />
-              <q-btn outline rounded no-caps color="grey-5" icon="visibility" :label="`Виж решението (${SOLUTION_COST} 💎)`" @click="buySolution" />
-              <span class="text-caption text-grey-6">Подсказките отнемат звездата „без помощ“.</span>
+              <q-btn outline rounded no-caps color="grey-5" icon="visibility" :label="t('level.solution', { cost: SOLUTION_COST })" @click="buySolution" />
+              <span class="text-caption text-grey-6">{{ t('level.hintNote') }}</span>
             </div>
             <div v-for="(h, i) in level.challenge.hints.slice(0, shownHints)" :key="i" class="hint">💡 {{ h }}</div>
 
@@ -82,20 +82,20 @@
       <q-card class="victory-card text-center">
         <q-card-section>
           <div class="victory-emoji">{{ level.boss ? '🐉' : '🎉' }}</div>
-          <div class="text-h5">{{ level.boss ? 'Босът е победен!' : 'Мисията е изпълнена!' }}</div>
+          <div class="text-h5">{{ level.boss ? t('level.bossDown') : t('level.missionDone') }}</div>
           <div class="node-stars huge q-my-md">
             <span v-for="s in 3" :key="s" :class="{ on: prog.stars >= s }" :style="{ animationDelay: s * 0.25 + 's' }">★</span>
           </div>
           <div class="text-left text-body2 star-list">
-            <div>{{ prog.challenge ? '✅' : '⬜' }} Решена задача</div>
-            <div>{{ prog.quizBest === level.quiz.length ? '✅' : '⬜' }} Всички въпроси в теста верни</div>
-            <div>{{ !prog.hintsUsed && !prog.solutionShown ? '✅' : '⬜' }} Без подсказки</div>
+            <div>{{ prog.challenge ? '✅' : '⬜' }} {{ t('level.starSolved') }}</div>
+            <div>{{ prog.quizBest === level.quiz.length ? '✅' : '⬜' }} {{ t('level.starQuiz') }}</div>
+            <div>{{ !prog.hintsUsed && !prog.solutionShown ? '✅' : '⬜' }} {{ t('level.starNoHelp') }}</div>
           </div>
         </q-card-section>
         <q-card-actions align="center" class="q-pb-md">
-          <q-btn v-if="prog.stars < 3" flat rounded no-caps label="Остани и подобри" v-close-popup />
-          <q-btn v-if="nextLevel" unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" label="Следваща мисия" :to="`/level/${world.id}/${nextLevel.id}`" />
-          <q-btn v-else unelevated rounded no-caps color="secondary" text-color="dark" icon="map" label="Към картата" to="/" />
+          <q-btn v-if="prog.stars < 3" flat rounded no-caps :label="t('level.stay')" v-close-popup />
+          <q-btn v-if="nextLevel" unelevated rounded no-caps color="secondary" text-color="dark" icon-right="arrow_forward" :label="t('level.nextMission')" :to="`/level/${world.id}/${nextLevel.id}`" />
+          <q-btn v-else unelevated rounded no-caps color="secondary" text-color="dark" icon="map" :label="t('level.toMap')" to="/" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -106,6 +106,7 @@
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import { getWorld, levelKey } from '@/content'
 import { useGameStore, HINT_COST, SOLUTION_COST } from '@/stores/game'
 import { confetti } from '@/services/fx'
@@ -117,7 +118,8 @@ const $q = useQuasar()
 const route = useRoute()
 const game = useGameStore()
 
-const world = computed(() => getWorld(route.params.worldId))
+const { t, locale } = useI18n()
+const world = computed(() => getWorld(route.params.worldId, locale.value))
 const level = computed(() => world.value?.levels.find((l) => l.id === route.params.levelId))
 const index = computed(() => world.value.levels.indexOf(level.value))
 const nextLevel = computed(() => world.value.levels[index.value + 1])
@@ -144,7 +146,7 @@ function onQuiz ({ correct, total }) {
 
 function buyHint () {
   if (!game.spendGems(HINT_COST)) {
-    $q.notify({ message: 'Нямаш достатъчно 💎. Спечели още с мисии, тестове и трофеи.', color: 'negative' })
+    $q.notify({ message: t('level.noGems'), color: 'negative' })
     return
   }
   game.useHint(world.value.id, level.value.id)
@@ -153,20 +155,20 @@ function buyHint () {
 
 function buySolution () {
   $q.dialog({
-    title: 'Сигурен ли си?',
-    message: `Решението струва ${SOLUTION_COST} 💎 и тази мисия няма да даде звездата „без помощ“. Опита ли всичко?`,
-    cancel: { label: 'Ще опитам още', flat: true, noCaps: true },
-    ok: { label: 'Покажи', color: 'secondary', textColor: 'dark', noCaps: true },
+    title: t('level.sureTitle'),
+    message: t('level.sureMsg', { cost: SOLUTION_COST }),
+    cancel: { label: t('level.tryMore'), flat: true, noCaps: true },
+    ok: { label: t('level.show'), color: 'secondary', textColor: 'dark', noCaps: true },
     dark: true
   }).onOk(() => {
     if (!game.spendGems(SOLUTION_COST)) {
-      $q.notify({ message: 'Нямаш достатъчно 💎.', color: 'negative' })
+      $q.notify({ message: t('level.noGemsShort'), color: 'negative' })
       return
     }
     game.lp(world.value.id, level.value.id).solutionShown = true
     game.save()
     runner.value?.setCode(level.value.challenge.solution)
-    $q.notify({ message: 'Решението е в редактора. Прочети го ред по ред и го пусни!', color: 'info' })
+    $q.notify({ message: t('level.solutionShown'), color: 'info' })
   })
 }
 
@@ -176,6 +178,6 @@ function onChallenge (res) {
   game.markChallenge(world.value.id, level.value.id, level.value)
   confetti(level.value.boss ? 220 : 120)
   if (!wasDone || prog.value.stars < 3) victory.value = true
-  else $q.notify({ message: 'Всички тестове минават! 🎯', color: 'positive', textColor: 'dark' })
+  else $q.notify({ message: t('level.allPass'), color: 'positive', textColor: 'dark' })
 }
 </script>

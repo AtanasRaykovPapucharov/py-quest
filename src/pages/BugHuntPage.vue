@@ -2,8 +2,8 @@
   <q-page class="page-wrap">
     <div class="row items-center q-mb-md">
       <div class="col">
-        <h1 class="world-h1">🐞 Ловец на бъгове</h1>
-        <div class="text-grey-5">Всеки програмист прекарва половината си време в търсене на грешки. Тренирай окото!</div>
+        <h1 class="world-h1">{{ t('bugs.title') }}</h1>
+        <div class="text-grey-5">{{ t('bugs.intro') }}</div>
       </div>
       <div class="big-num">{{ solvedCount }}<span class="text-grey-6">/{{ bugs.length }}</span></div>
     </div>
@@ -30,8 +30,8 @@
           <q-badge color="grey-9" class="q-my-xs">{{ bug.kind }}</q-badge>
           <p class="q-mt-sm">{{ bug.story }}</p>
           <div class="row q-gutter-sm q-mb-md">
-            <q-btn v-if="!hintShown" outline rounded no-caps color="secondary" icon="lightbulb" label="Подсказка" @click="hintShown = true" />
-            <q-btn v-if="attempts >= 3 && !fixShown" outline rounded no-caps color="grey-5" icon="visibility" label="Покажи поправката" @click="showFix" />
+            <q-btn v-if="!hintShown" outline rounded no-caps color="secondary" icon="lightbulb" :label="t('bugs.hint')" @click="hintShown = true" />
+            <q-btn v-if="attempts >= 3 && !fixShown" outline rounded no-caps color="grey-5" icon="visibility" :label="t('bugs.showFix')" @click="showFix" />
           </div>
           <div v-if="hintShown" class="hint">💡 {{ bug.hint }}</div>
           <CodeRunner ref="runner" :key="bug.id" :initial="bug.code" :tests="bug.tests" :draft-key="'bug/' + bug.id" @result="onResult" />
@@ -43,15 +43,19 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { bugs } from '@/content'
+import { useI18n } from 'vue-i18n'
+import { useContent } from '@/composables/content'
 import { useGameStore } from '@/stores/game'
 import { confetti } from '@/services/fx'
 import CodeRunner from '@/components/CodeRunner.vue'
 
 const game = useGameStore()
-const firstOpen = bugs.find((b) => !game.bugsSolved[b.id]) || bugs[0]
+const { t } = useI18n()
+const content = useContent()
+const bugs = computed(() => content.value.bugs)
+const firstOpen = bugs.value.find((b) => !game.bugsSolved[b.id]) || bugs.value[0]
 const selectedId = ref(firstOpen.id)
-const bug = computed(() => bugs.find((b) => b.id === selectedId.value))
+const bug = computed(() => bugs.value.find((b) => b.id === selectedId.value))
 const solvedCount = computed(() => Object.keys(game.bugsSolved).length)
 const hintShown = ref(false)
 const fixShown = ref(false)

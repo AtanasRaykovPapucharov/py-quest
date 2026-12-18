@@ -1,6 +1,9 @@
 // Main-thread client for the Pyodide worker (public/py-worker.mjs).
 // Each run gets a time limit; an endless loop is stopped by restarting the worker.
 import { reactive } from 'vue'
+import { i18n } from '@/boot/i18n'
+
+const t = (...a) => i18n.global.t(...a)
 
 export const pyState = reactive({
   status: 'idle', // idle | loading | ready | running | error
@@ -19,7 +22,7 @@ function workerUrl () {
 
 function spawn () {
   pyState.status = 'loading'
-  pyState.message = 'Зареждам Python…'
+  pyState.message = t('py.loadingMsg')
   worker = new Worker(workerUrl(), { type: 'module' })
   readyPromise = new Promise((resolve, reject) => {
     worker.onmessage = (ev) => {
@@ -31,7 +34,7 @@ function spawn () {
         resolve()
       } else if (m.type === 'fatal') {
         pyState.status = 'error'
-        pyState.message = 'Python не успя да се зареди: ' + m.text
+        pyState.message = t('py.loadFailed', { msg: m.text })
         reject(new Error(m.text))
         if (current) finish({ ok: false, error: pyState.message, errorType: 'LoadError', tests: [], images: [] })
       } else if (m.type === 'status') {
@@ -48,7 +51,7 @@ function spawn () {
     }
     worker.onerror = (e) => {
       pyState.status = 'error'
-      pyState.message = 'Грешка в Python средата: ' + (e.message || 'неизвестна')
+      pyState.message = t('py.envError', { msg: e.message || t('py.unknown') })
       reject(e)
     }
   })
@@ -62,7 +65,7 @@ function armTimer (job) {
     finish({
       ok: false,
       errorType: 'TimeoutError',
-      error: `Кодът работи повече от ${job.timeout / 1000} s и беше спрян. Провери за безкраен цикъл (while без промяна на условието).`,
+      error: t('py.timeout', { s: job.timeout / 1000 }),
       tests: [],
       images: []
     })
@@ -102,7 +105,7 @@ export function runPython (code, opts = {}) {
   return new Promise((resolve) => {
     current = { id, resolve, onOut: opts.onOut, timeout: opts.timeout || 12000, timer: null }
     pyState.status = 'running'
-    worker.postMessage({ id, code, tests: opts.tests || [], stdin: opts.stdin || '' })
+    worker.postMessage({ id, code, tests: opts.tests || [], stdin: opts.stdin || '', lang: i18n.global.locale.value })
   })
 }
 
@@ -110,5 +113,5 @@ export function runPython (code, opts = {}) {
 export function stop () {
   if (!current) return
   restart()
-  finish({ ok: false, errorType: 'Stopped', error: 'Спряно от теб.', tests: [], images: [] })
+  finish({ ok: false, errorType: 'Stopped', error: t('py.stopped'), tests: [], images: [] })
 }

@@ -2,7 +2,7 @@
   <div class="quiz">
     <template v-if="!done">
       <div class="row items-center q-mb-md">
-        <div class="text-caption text-grey-5">Въпрос {{ idx + 1 }} от {{ questions.length }}</div>
+        <div class="text-caption text-grey-5">{{ t('quiz.progress', { n: idx + 1, total: questions.length }) }}</div>
         <q-space />
         <div class="dots">
           <span v-for="(a, i) in answers" :key="i" class="dot" :class="a === null ? '' : (a ? 'ok' : 'bad')" />
@@ -17,15 +17,15 @@
           :class="optionClass(i)" :disable="picked !== null"
           @click="pick(i)"
         >
-          <span class="opt-letter">{{ 'АБВГ'[i] }}</span>
+          <span class="opt-letter">{{ t('quiz.letters')[i] }}</span>
           <span class="mono-ish">{{ opt }}</span>
         </q-btn>
       </div>
       <q-slide-transition>
         <div v-if="picked !== null" class="explain q-mt-md" :class="picked === q.answer ? 'ok' : 'bad'">
-          <strong>{{ picked === q.answer ? '✅ Вярно!' : '❌ Не съвсем.' }}</strong> {{ q.explain }}
+          <strong>{{ picked === q.answer ? t('quiz.correct') : t('quiz.wrong') }}</strong> {{ q.explain }}
           <div class="q-mt-sm text-right">
-            <q-btn unelevated rounded no-caps color="primary" :label="idx + 1 < questions.length ? 'Следващ въпрос' : 'Резултат'" icon-right="arrow_forward" @click="next" />
+            <q-btn unelevated rounded no-caps color="primary" :label="idx + 1 < questions.length ? t('quiz.next') : t('quiz.result')" icon-right="arrow_forward" @click="next" />
           </div>
         </div>
       </q-slide-transition>
@@ -33,21 +33,23 @@
 
     <div v-else class="text-center q-pa-lg">
       <div class="text-h3">{{ score === questions.length ? '🏆' : score > 0 ? '👍' : '📚' }}</div>
-      <div class="text-h5 q-mt-sm">{{ score }} / {{ questions.length }} верни</div>
-      <div class="text-grey-5 q-mt-xs">{{ score === questions.length ? 'Перфектно! Това е звезда.' : 'Можеш да опиташ пак за пълен резултат.' }}</div>
-      <q-btn class="q-mt-md" flat rounded no-caps icon="replay" label="Опитай пак" @click="restart" />
+      <div class="text-h5 q-mt-sm">{{ t('quiz.score', { n: score, total: questions.length }) }}</div>
+      <div class="text-grey-5 q-mt-xs">{{ score === questions.length ? t('quiz.perfect') : t('quiz.again') }}</div>
+      <q-btn class="q-mt-md" flat rounded no-caps icon="replay" :label="t('quiz.retry')" @click="restart" />
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useGameStore } from '@/stores/game'
 import { playSound } from '@/services/fx'
 
 const props = defineProps({ questions: { type: Array, required: true } })
 const emit = defineEmits(['finished'])
 const game = useGameStore()
+const { t } = useI18n()
 
 const idx = ref(0)
 const picked = ref(null)

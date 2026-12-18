@@ -1,7 +1,7 @@
 <template>
   <q-page v-if="world" class="page-wrap" :style="{ '--wc': world.color }">
     <div class="world-header">
-      <q-btn flat round icon="arrow_back" to="/" aria-label="Назад" />
+      <q-btn flat round icon="arrow_back" to="/" :aria-label="t('world.back')" />
       <div class="world-header-emoji">{{ world.emoji }}</div>
       <div class="col">
         <h1 class="world-h1">{{ world.title }}</h1>
@@ -9,13 +9,13 @@
       </div>
       <div class="text-right gt-xs">
         <div class="big-num">⭐ {{ game.worldStars(world.id) }}<span class="text-grey-6">/{{ world.levels.length * 3 }}</span></div>
-        <div class="text-caption text-grey-5">{{ game.worldCompleted(world.id) }} от {{ world.levels.length }} мисии</div>
+        <div class="text-caption text-grey-5">{{ t('world.missionsOf', { done: game.worldCompleted(world.id), total: world.levels.length }) }}</div>
       </div>
     </div>
 
     <div v-if="!game.isWorldUnlocked(world.id)" class="locked-panel">
-      🔒 Този свят се отключва с {{ world.unlockStars }} ⭐. Имаш {{ game.totalStars }}.
-      <div class="text-caption q-mt-sm">Или включи „Свободен режим“ от Профил.</div>
+      {{ t('world.locked', { need: world.unlockStars, have: game.totalStars }) }}
+      <div class="text-caption q-mt-sm">{{ t('world.freeHint') }}</div>
     </div>
 
     <div v-else class="path">
@@ -38,15 +38,15 @@
           </div>
           <div class="node-label">
             <div class="text-weight-bold">{{ l.title }}</div>
-            <div class="text-caption text-grey-5">{{ l.boss ? 'БОС · ' : '' }}+{{ l.xp }} XP</div>
+            <div class="text-caption text-grey-5">{{ l.boss ? t('world.boss') : '' }}+{{ l.xp }} XP</div>
           </div>
-          <div v-if="isCurrent(l)" class="you-are-here">Ти си тук</div>
+          <div v-if="isCurrent(l)" class="you-are-here">{{ t('world.youAreHere') }}</div>
         </component>
       </div>
     </div>
 
     <div class="books q-mt-xl">
-      <div class="text-subtitle2">📚 Източници за този свят</div>
+      <div class="text-subtitle2">{{ t('world.sources') }}</div>
       <ul class="text-grey-5 text-caption">
         <li v-for="b in world.books" :key="b">{{ b }}</li>
       </ul>
@@ -57,12 +57,14 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { getWorld, levelKey } from '@/content'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
 const game = useGameStore()
-const world = computed(() => getWorld(route.params.worldId))
+const { t, locale } = useI18n()
+const world = computed(() => getWorld(route.params.worldId, locale.value))
 
 const state = (l) => game.progress[levelKey(world.value.id, l.id)]
 const unlocked = (l) => game.isLevelUnlocked(world.value.id, l.id)

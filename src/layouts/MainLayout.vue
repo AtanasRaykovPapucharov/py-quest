@@ -2,7 +2,7 @@
   <q-layout view="hHh lpR fFf" class="game-bg">
     <q-header class="game-header">
       <q-toolbar class="q-py-xs">
-        <q-btn flat dense round icon="menu" aria-label="Меню" class="lt-md" @click="drawer = !drawer" />
+        <q-btn flat dense round icon="menu" :aria-label="t('nav.menu')" class="lt-md" @click="drawer = !drawer" />
         <router-link to="/" class="brand row items-center no-wrap">
           <img src="favicon.svg" alt="" width="30" height="30">
           <span class="brand-text q-ml-sm">Py<span class="text-secondary">Quest</span></span>
@@ -10,20 +10,25 @@
         <q-space />
 
         <div class="stats row items-center no-wrap q-gutter-x-sm">
-          <div class="stat-chip gt-xs" :title="`Поредни дни: ${game.streak.count}`">
+          <div class="lang-switch" role="group" :aria-label="t('lang.switch')">
+            <button v-for="l in ['bg', 'en']" :key="l" :class="{ on: locale === l }" :aria-pressed="locale === l" @click="setLocale(l)">
+              {{ l.toUpperCase() }}
+            </button>
+          </div>
+          <div class="stat-chip gt-xs" :title="t('header.streak', { n: game.streak.count })">
             🔥 <b>{{ game.streak.count }}</b>
           </div>
-          <div class="stat-chip" title="Звезди">
+          <div class="stat-chip gt-xs" :title="t('header.stars')">
             ⭐ <b>{{ game.totalStars }}</b>
           </div>
-          <div class="stat-chip" title="Кристали — плащаш с тях за подсказки">
+          <div class="stat-chip" :title="t('header.gems')">
             💎 <b>{{ game.gems }}</b>
           </div>
           <router-link to="/profile" class="player-chip row items-center no-wrap">
             <div class="avatar">{{ game.profile.avatar }}</div>
-            <div class="gt-xs q-ml-sm" style="min-width: 120px">
+            <div class="gt-sm q-ml-sm" style="min-width: 130px">
               <div class="text-caption ellipsis" style="line-height: 1.1">
-                Ниво {{ game.level }} · {{ game.rank.title }}
+                {{ t('header.level', { n: game.level }) }} · {{ game.rank.title }}
               </div>
               <q-linear-progress :value="game.levelProgress.ratio" color="secondary" track-color="grey-9" rounded size="6px" class="q-mt-xs" />
               <div class="xp-text">{{ game.levelProgress.current }} / {{ game.levelProgress.needed }} XP</div>
@@ -33,7 +38,7 @@
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawer" show-if-above :width="250" :breakpoint="1023" class="game-drawer">
+    <q-drawer v-model="drawer" show-if-above :width="260" :breakpoint="1023" class="game-drawer">
       <q-list padding>
         <q-item v-for="item in nav" :key="item.to" v-ripple clickable :to="item.to" exact active-class="nav-active" class="nav-item">
           <q-item-section avatar><span class="nav-emoji">{{ item.emoji }}</span></q-item-section>
@@ -47,27 +52,27 @@
         </q-item>
 
         <q-separator spaced dark />
-        <q-item-label header class="text-grey-6">Светове</q-item-label>
+        <q-item-label header class="text-grey-6">{{ t('nav.worlds') }}</q-item-label>
         <q-item
-          v-for="w in worlds" :key="w.id" v-ripple clickable :to="`/world/${w.id}`" active-class="nav-active" class="nav-item"
+          v-for="w in content.worlds" :key="w.id" v-ripple clickable :to="`/world/${w.id}`" active-class="nav-active" class="nav-item"
           :disable="!game.isWorldUnlocked(w.id)"
         >
           <q-item-section avatar><span class="nav-emoji">{{ game.isWorldUnlocked(w.id) ? w.emoji : '🔒' }}</span></q-item-section>
           <q-item-section>
             <q-item-label>{{ w.title }}</q-item-label>
-            <q-item-label caption>{{ game.worldCompleted(w.id) }} / {{ w.levels.length }} нива</q-item-label>
+            <q-item-label caption>{{ t('nav.levelsOf', { done: game.worldCompleted(w.id), total: w.levels.length }) }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-list>
       <div class="q-pa-md text-caption text-grey-7">
-        <q-icon name="memory" /> Python: {{ pyLabel }}
+        <q-icon name="memory" /> {{ t('py.label') }}: {{ pyLabel }}
       </div>
     </q-drawer>
 
     <q-page-container>
       <router-view v-slot="{ Component }">
         <transition name="page" mode="out-in">
-          <component :is="Component" :key="$route.fullPath" />
+          <component :is="Component" :key="$route.fullPath + locale" />
         </transition>
       </router-view>
     </q-page-container>
@@ -76,30 +81,29 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useGameStore } from '@/stores/game'
-import { worlds, bugs } from '@/content'
+import { bugs } from '@/content'
+import { useContent } from '@/composables/content'
 import { pyState, warmUp } from '@/services/python'
+import { setLocale } from '@/boot/i18n'
 
+const { t, locale } = useI18n()
 const game = useGameStore()
+const content = useContent()
 const drawer = ref(false)
 
 const nav = computed(() => [
-  { to: '/', emoji: '🗺️', label: 'Карта на приключението' },
-  { to: '/daily', emoji: '☀️', label: 'Дневна мисия', caption: '×2 XP', badge: game.isDailyDone() ? '' : '!' },
-  { to: '/arena', emoji: '⚡', label: 'Арена', caption: `Рекорд: ${game.arenaBest}` },
-  { to: '/bugs', emoji: '🐞', label: 'Ловец на бъгове', caption: `${Object.keys(game.bugsSolved).length} / ${bugs.length}` },
-  { to: '/playground', emoji: '🧪', label: 'Пясъчник' },
-  { to: '/trophies', emoji: '🏆', label: 'Трофеи', caption: `${Object.keys(game.achievements).length} отключени` },
-  { to: '/profile', emoji: '⚙️', label: 'Профил и настройки' }
+  { to: '/', emoji: '🗺️', label: t('nav.map') },
+  { to: '/daily', emoji: '☀️', label: t('nav.daily'), caption: t('nav.dailyCaption'), badge: game.isDailyDone() ? '' : '!' },
+  { to: '/arena', emoji: '⚡', label: t('nav.arena'), caption: t('nav.arenaCaption', { n: game.arenaBest }) },
+  { to: '/bugs', emoji: '🐞', label: t('nav.bugs'), caption: `${Object.keys(game.bugsSolved).length} / ${bugs.length}` },
+  { to: '/playground', emoji: '🧪', label: t('nav.playground') },
+  { to: '/trophies', emoji: '🏆', label: t('nav.trophies'), caption: t('nav.trophiesCaption', { n: Object.keys(game.achievements).length }) },
+  { to: '/profile', emoji: '⚙️', label: t('nav.profile') }
 ])
 
-const pyLabel = computed(() => ({
-  idle: 'неактивен',
-  loading: 'зарежда се…',
-  ready: `готов (${pyState.version})`,
-  running: 'изпълнява…',
-  error: 'грешка'
-})[pyState.status])
+const pyLabel = computed(() => pyState.status === 'ready' ? t('py.ready', { v: pyState.version }) : t('py.' + pyState.status))
 
 onMounted(() => {
   game.touchStreak()

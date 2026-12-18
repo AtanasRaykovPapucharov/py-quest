@@ -5,38 +5,38 @@
     <div class="row items-center q-gutter-sm q-mt-sm">
       <q-btn
         unelevated rounded no-caps color="positive" text-color="dark" icon="play_arrow"
-        :label="tests?.length ? 'Пусни и провери' : 'Пусни'"
+        :label="tests?.length ? t('runner.runCheck') : t('runner.run')"
         :loading="busy" @click="run"
       >
         <template #loading>
-          <q-spinner-dots class="q-mr-sm" /> {{ pyState.status === 'loading' ? 'Зареждам Python…' : 'Изпълнявам…' }}
+          <q-spinner-dots class="q-mr-sm" /> {{ pyState.status === 'loading' ? t('runner.loadingPy') : t('runner.running') }}
         </template>
       </q-btn>
-      <q-btn v-if="busy" flat rounded no-caps color="negative" icon="stop" label="Стоп" @click="stopRun" />
-      <q-btn flat rounded no-caps icon="restart_alt" label="Нулирай" @click="reset">
-        <q-tooltip>Върни началния код</q-tooltip>
+      <q-btn v-if="busy" flat rounded no-caps color="negative" icon="stop" :label="t('runner.stop')" @click="stopRun" />
+      <q-btn flat rounded no-caps icon="restart_alt" :label="t('runner.reset')" @click="reset">
+        <q-tooltip>{{ t('runner.resetTip') }}</q-tooltip>
       </q-btn>
-      <q-btn flat rounded no-caps :icon="showInput ? 'keyboard_hide' : 'keyboard'" :label="`Вход${stdinText ? ' ✓' : ''}`" @click="showInput = !showInput">
-        <q-tooltip>Текст, който input() ще прочете — по един ред на извикване</q-tooltip>
+      <q-btn flat rounded no-caps :icon="showInput ? 'keyboard_hide' : 'keyboard'" :label="t('runner.input') + (stdinText ? ' ✓' : '')" @click="showInput = !showInput">
+        <q-tooltip>{{ t('runner.inputTip') }}</q-tooltip>
       </q-btn>
       <q-space />
-      <span class="text-caption text-grey-6 gt-xs">Ctrl + Enter = пусни</span>
+      <span class="text-caption text-grey-6 gt-xs">{{ t('runner.shortcut') }}</span>
     </div>
 
     <q-slide-transition>
       <q-input
         v-show="showInput" v-model="stdinText" type="textarea" autogrow filled dense class="q-mt-sm mono"
-        label="Вход за input() — всеки ред е един отговор"
+        :label="t('runner.inputLabel')"
       />
     </q-slide-transition>
 
     <div v-if="pyState.status === 'loading' && busy" class="text-caption text-grey-5 q-mt-sm">
-      ⏳ Първото пускане сваля Python в браузъра (~12 MB). След това е мигновено.
+      {{ t('runner.firstLoad') }}
     </div>
 
     <div v-if="hasOutput" class="console q-mt-md">
       <div class="console-title">
-        <q-icon name="terminal" /> Изход
+        <q-icon name="terminal" /> {{ t('runner.output') }}
         <q-space />
         <q-btn flat dense round size="sm" icon="close" @click="clearOutput" />
       </div>
@@ -46,13 +46,13 @@
         <q-icon name="lightbulb" color="secondary" /> {{ friendly }}
       </div>
       <div v-for="(img, i) in result?.images || []" :key="i" class="q-pa-sm">
-        <img :src="'data:image/png;base64,' + img" class="plot-img" alt="Графика от Python">
+        <img :src="'data:image/png;base64,' + img" class="plot-img" :alt="t('runner.plotAlt')">
       </div>
     </div>
 
     <div v-if="result?.tests?.length" class="tests q-mt-md">
       <div class="text-subtitle2 q-mb-xs">
-        Тестове: {{ passedCount }} / {{ result.tests.length }}
+        {{ t('runner.tests', { passed: passedCount, total: result.tests.length }) }}
         <q-linear-progress
           :value="passedCount / result.tests.length" rounded size="8px" class="q-mt-xs"
           :color="passedCount === result.tests.length ? 'positive' : 'warning'"
@@ -70,6 +70,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import CodeEditor from './CodeEditor.vue'
+import { useI18n } from 'vue-i18n'
 import { runPython, stop, pyState, warmUp } from '@/services/python'
 import { useGameStore } from '@/stores/game'
 import { playSound } from '@/services/fx'
@@ -84,22 +85,25 @@ const props = defineProps({
 })
 const emit = defineEmits(['result'])
 const game = useGameStore()
+const { t, te, locale } = useI18n()
 
-const code = ref(props.draftKey && game.drafts[props.draftKey] ? game.drafts[props.draftKey] : props.initial)
+const dkey = () => (props.draftKey ? props.draftKey + '@' + locale.value : '')
+const code = ref((dkey() && game.drafts[dkey()]) || props.initial)
 const stdinText = ref(props.stdin)
 const showInput = ref(!!props.stdin)
 const output = ref('')
 const result = ref(null)
 const busy = ref(false)
 
-watch(() => props.initial, (v) => { code.value = (props.draftKey && game.drafts[props.draftKey]) || v; clearOutput() })
+watch(() => props.initial, (v) => { code.value = (dkey() && game.drafts[dkey()]) || v; clearOutput() })
 watch(() => props.stdin, (v) => { stdinText.value = v; showInput.value = !!v })
 
 let saveTimer = null
 watch(code, (v) => {
   if (!props.draftKey) return
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => game.saveDraft(props.draftKey, v), 600)
+  const key = dkey()
+  saveTimer = setTimeout(() => game.saveDraft(key, v), 600)
 })
 
 onMounted(() => { warmUp() })
@@ -107,23 +111,10 @@ onMounted(() => { warmUp() })
 const hasOutput = computed(() => output.value || result.value?.error || result.value?.images?.length)
 const passedCount = computed(() => (result.value?.tests || []).filter((t) => t.passed).length)
 
-const FRIENDLY = {
-  NameError: 'Python не познава това име. Провери за правописна грешка или дали променливата е създадена преди да я ползваш.',
-  SyntaxError: 'Синтактична грешка — липсва скоба, кавичка или двоеточие? Виж реда в съобщението.',
-  IndentationError: 'Проблем с отстъпа. Блоковете след „:“ трябва да са с еднакъв отстъп (4 интервала).',
-  TypeError: 'Операция с неподходящ тип — например сбор на низ и число. Използвай int(), float() или str().',
-  ZeroDivisionError: 'Деление на нула! Провери знаменателя.',
-  IndexError: 'Индексът е извън списъка. Помни: индексите започват от 0, последният е len - 1.',
-  KeyError: 'Такъв ключ няма в речника. Опитай с d.get(ключ, стойност_по_подразбиране).',
-  ValueError: 'Функцията получи стойност с правилен тип, но неподходяща (напр. int("абв")).',
-  AttributeError: 'Обектът няма такъв метод или атрибут. Провери името.',
-  RecursionError: 'Твърде дълбока рекурсия — липсва ли базов случай?',
-  EOFError: 'Програмата чака input(). Отвори „Вход“ и напиши отговорите — по един на ред.',
-  ModuleNotFoundError: 'Модулът не е наличен. Пакети като numpy, pandas и matplotlib се свалят от интернет при първия import — провери връзката. Модули като tkinter и flask не работят в браузъра.',
-  TimeoutError: 'Изглежда като безкраен цикъл — увери се, че условието на while се променя.',
-  UnboundLocalError: 'Присвояваш на променлива във функция, преди да е създадена локално. Ако е глобална — използвай global.'
-}
-const friendly = computed(() => FRIENDLY[result.value?.errorType] || '')
+const friendly = computed(() => {
+  const k = 'errors.' + (result.value?.errorType || '')
+  return result.value?.errorType && te(k) ? t(k) : ''
+})
 
 function clearOutput () {
   output.value = ''
@@ -158,7 +149,7 @@ function stopRun () {
 
 function reset () {
   code.value = props.initial
-  if (props.draftKey) game.saveDraft(props.draftKey, props.initial)
+  if (props.draftKey) game.saveDraft(dkey(), props.initial)
   clearOutput()
 }
 

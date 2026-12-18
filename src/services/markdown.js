@@ -8,7 +8,9 @@ function inline (s) {
   return parts.map((p) => {
     if (p.startsWith('`') && p.endsWith('`') && p.length > 1) return `<code>${esc(p.slice(1, -1))}</code>`
     return esc(p)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(„“"—])\*(?!\s)([^*]+?)\*(?=[\s).,!?:;“”"—]|$)/g, '$1<em>$2</em>')
       .replace(/(^|[\s(])_(.+?)_(?=[\s).,!?]|$)/g, '$1<em>$2</em>')
   }).join('')
 }
@@ -19,10 +21,11 @@ export function renderMarkdown (src) {
   let i = 0
   while (i < lines.length) {
     const line = lines[i]
-    if (line.startsWith('```')) {
+    if (line.startsWith('```') || line.startsWith('~~~')) {
+      const fence = line.slice(0, 3)
       const buf = []
       i++
-      while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++])
+      while (i < lines.length && !lines[i].startsWith(fence)) buf.push(lines[i++])
       i++
       out.push(`<pre class="md-pre">${esc(buf.join('\n'))}</pre>`)
       continue
@@ -49,6 +52,12 @@ export function renderMarkdown (src) {
       out.push('<ol>' + items.map((t) => `<li>${inline(t)}</li>`).join('') + '</ol>')
       continue
     }
+    if (/^>\s?/.test(line)) {
+      const buf = []
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''))
+      out.push(`<blockquote>${inline(buf.join(' '))}</blockquote>`)
+      continue
+    }
     const h = line.match(/^(#{1,4})\s+(.*)$/)
     if (h) {
       const lvl = Math.min(h[1].length + 2, 6)
@@ -58,7 +67,7 @@ export function renderMarkdown (src) {
     }
     if (!line.trim()) { i++; continue }
     const para = []
-    while (i < lines.length && lines[i].trim() && !/^(\s*[-|]|\s*\d+\.\s|```|#)/.test(lines[i])) para.push(lines[i++])
+    while (i < lines.length && lines[i].trim() && !/^(\s*[-|>]|\s*\d+\.\s|```|~~~|#)/.test(lines[i])) para.push(lines[i++])
     if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`)
     else i++
   }

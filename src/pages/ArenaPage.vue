@@ -2,13 +2,12 @@
   <q-page class="page-wrap arena">
     <div v-if="phase === 'start'" class="arena-start text-center">
       <div class="arena-logo">⚡</div>
-      <h1 class="hero-title">Арена</h1>
+      <h1 class="hero-title">{{ t('arena.title') }}</h1>
       <p class="hero-sub q-mx-auto" style="max-width: 560px">
-        60 секунди. Колкото можеш повече верни отговора. Всеки 3 поредни верни вдигат множителя 🔥.
-        Грешен отговор нулира серията и взима 3 секунди.
+        {{ t('arena.intro') }}
       </p>
       <div class="q-my-md">
-        <div class="text-caption text-grey-5 q-mb-sm">Въпроси от:</div>
+        <div class="text-caption text-grey-5 q-mb-sm">{{ t('arena.from') }}</div>
         <div class="row justify-center q-gutter-sm">
           <q-btn
             v-for="opt in filters" :key="opt.id" rounded no-caps unelevated
@@ -17,10 +16,10 @@
           />
         </div>
       </div>
-      <q-btn unelevated rounded no-caps size="xl" color="secondary" text-color="dark" icon="bolt" label="Старт!" class="q-mt-md" @click="start" />
+      <q-btn unelevated rounded no-caps size="xl" color="secondary" text-color="dark" icon="bolt" :label="t('arena.start')" class="q-mt-md" @click="start" />
       <div class="row justify-center q-gutter-xl q-mt-xl">
-        <div><div class="big-num">{{ game.arenaBest }}</div><div class="text-caption text-grey-5">рекорд</div></div>
-        <div><div class="big-num">{{ game.arenaBestCombo }}</div><div class="text-caption text-grey-5">най-дълга серия</div></div>
+        <div><div class="big-num">{{ game.arenaBest }}</div><div class="text-caption text-grey-5">{{ t('arena.best') }}</div></div>
+        <div><div class="big-num">{{ game.arenaBestCombo }}</div><div class="text-caption text-grey-5">{{ t('arena.bestCombo') }}</div></div>
       </div>
     </div>
 
@@ -31,9 +30,9 @@
         <div class="hud-score">{{ score }}</div>
       </div>
       <div class="row items-center q-mt-sm">
-        <div class="combo" :class="{ hot: multiplier > 1 }">🔥 ×{{ multiplier }} <span class="text-caption text-grey-5">серия {{ combo }}</span></div>
+        <div class="combo" :class="{ hot: multiplier > 1 }">🔥 ×{{ multiplier }} <span class="text-caption text-grey-5">{{ t('arena.streak', { n: combo }) }}</span></div>
         <q-space />
-        <div class="text-caption text-grey-5">{{ current.emoji }} {{ worldTitle(current.worldId) }}</div>
+        <div class="text-caption text-grey-5">{{ current.emoji }} {{ current.worldTitle }}</div>
       </div>
 
       <transition name="pop" mode="out-in">
@@ -45,7 +44,7 @@
               :class="flash !== null ? (i === current.answer ? 'correct' : (i === flash ? 'wrong' : 'dim')) : ''"
               :disable="flash !== null" @click="answer(i)"
             >
-              <span class="opt-letter">{{ 'АБВГ'[i] }}</span>{{ opt }}
+              <span class="opt-letter">{{ t('quiz.letters')[i] }}</span>{{ opt }}
             </q-btn>
           </div>
         </div>
@@ -55,13 +54,13 @@
 
     <div v-else class="arena-end text-center">
       <div class="arena-logo">{{ newRecord ? '🏆' : '⚡' }}</div>
-      <div class="text-h4">{{ score }} точки</div>
-      <div v-if="newRecord" class="text-secondary text-h6 q-mt-xs">Нов рекорд!</div>
-      <div class="text-grey-5 q-mt-sm">{{ right }} верни · {{ wrong }} грешни · най-дълга серия {{ bestCombo }}</div>
+      <div class="text-h4">{{ t('arena.points', { n: score }) }}</div>
+      <div v-if="newRecord" class="text-secondary text-h6 q-mt-xs">{{ t('arena.record') }}</div>
+      <div class="text-grey-5 q-mt-sm">{{ t('arena.summary', { right, wrong, combo: bestCombo }) }}</div>
       <div class="text-grey-5">+{{ Math.round(score / 10) }} XP</div>
 
       <div v-if="mistakes.length" class="panel-card text-left q-mt-lg mistakes">
-        <div class="text-subtitle1 q-mb-sm">📝 Научи от грешките</div>
+        <div class="text-subtitle1 q-mb-sm">{{ t('arena.learn') }}</div>
         <div v-for="(m, i) in mistakes" :key="i" class="q-mb-sm">
           <div class="text-weight-medium">{{ m.q }}</div>
           <div class="text-positive">✔ {{ m.options[m.answer] }}</div>
@@ -70,8 +69,8 @@
       </div>
 
       <div class="row justify-center q-gutter-sm q-mt-lg">
-        <q-btn unelevated rounded no-caps size="lg" color="secondary" text-color="dark" icon="replay" label="Още веднъж" @click="start" />
-        <q-btn flat rounded no-caps size="lg" label="Настройки" @click="phase = 'start'" />
+        <q-btn unelevated rounded no-caps size="lg" color="secondary" text-color="dark" icon="replay" :label="t('arena.again')" @click="start" />
+        <q-btn flat rounded no-caps size="lg" :label="t('arena.settings')" @click="phase = 'start'" />
       </div>
     </div>
   </q-page>
@@ -80,13 +79,17 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useGameStore } from '@/stores/game'
-import { allQuestions, worlds, getWorld } from '@/content'
+import { useI18n } from 'vue-i18n'
+import { allQuestions } from '@/content'
+import { useContent } from '@/composables/content'
 import { playSound, confetti } from '@/services/fx'
 
 const DURATION = 60
 const game = useGameStore()
+const { t, locale } = useI18n()
+const content = useContent()
 
-const filters = [{ id: 'all', label: '🌍 Всички' }, ...worlds.map((w) => ({ id: w.id, label: `${w.emoji} ${w.title}` }))]
+const filters = computed(() => [{ id: 'all', label: t('arena.all') }, ...content.value.worlds.map((w) => ({ id: w.id, label: `${w.emoji} ${w.title}` }))])
 const filter = ref('all')
 const phase = ref('start')
 const pool = ref([])
@@ -106,7 +109,6 @@ let timer = null
 
 const current = computed(() => pool.value[qIndex.value % pool.value.length])
 const multiplier = computed(() => 1 + Math.floor(combo.value / 3))
-const worldTitle = (id) => getWorld(id)?.title
 
 function shuffle (a) {
   const r = [...a]
@@ -118,7 +120,7 @@ function shuffle (a) {
 }
 
 function start () {
-  const qs = allQuestions().filter((q) => filter.value === 'all' || q.worldId === filter.value)
+  const qs = allQuestions(locale.value).filter((q) => filter.value === 'all' || q.worldId === filter.value)
   pool.value = shuffle(qs)
   qIndex.value = 0; score.value = 0; combo.value = 0; bestCombo.value = 0
   right.value = 0; wrong.value = 0; timeLeft.value = DURATION; flash.value = null

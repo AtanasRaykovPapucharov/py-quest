@@ -3,43 +3,40 @@ import math from './math'
 import physics from './physics'
 import data from './data'
 import ai from './ai'
-import bugs from './bugs'
+import rawBugs from './bugs'
+import { localize, LOCALES } from './i18n'
 
-export const worlds = [python, math, physics, data, ai]
-export { bugs }
+const RAW = { worlds: [python, math, physics, data, ai], bugs: rawBugs }
+const cache = {}
 
-export function getWorld (id) {
-  return worlds.find((w) => w.id === id)
+/** All lesson content resolved for one language ('bg' | 'en'). */
+export function contentFor (locale) {
+  const loc = LOCALES.includes(locale) ? locale : 'bg'
+  if (!cache[loc]) cache[loc] = localize(RAW, loc)
+  return cache[loc]
 }
 
-export function getLevel (worldId, levelId) {
-  const w = getWorld(worldId)
-  return w ? w.levels.find((l) => l.id === levelId) : undefined
-}
+// Language-independent structure (ids, xp, counts) — used by the game store.
+const base = contentFor('bg')
+export const worlds = base.worlds
+export const bugs = base.bugs
+export const totalLevels = worlds.reduce((n, w) => n + w.levels.length, 0)
 
 export function levelKey (worldId, levelId) {
   return `${worldId}/${levelId}`
 }
 
+export function getWorld (id, locale = 'bg') {
+  return contentFor(locale).worlds.find((w) => w.id === id)
+}
+
 /** Every quiz question tagged with its world, for the arena. */
-export function allQuestions () {
+export function allQuestions (locale = 'bg') {
   const out = []
-  for (const w of worlds) {
+  for (const w of contentFor(locale).worlds) {
     for (const l of w.levels) {
-      for (const q of l.quiz) out.push({ ...q, worldId: w.id, levelId: l.id, color: w.color, emoji: w.emoji })
+      for (const q of l.quiz) out.push({ ...q, worldId: w.id, levelId: l.id, worldTitle: w.title, emoji: w.emoji })
     }
   }
   return out
 }
-
-/** Every coding challenge (levels + bugs) for the daily quest. */
-export function allChallenges () {
-  const out = []
-  for (const w of worlds) {
-    for (const l of w.levels) out.push({ type: 'level', worldId: w.id, levelId: l.id, title: l.title, emoji: l.emoji, world: w })
-  }
-  for (const b of bugs) out.push({ type: 'bug', id: b.id, title: b.title, emoji: '🐞' })
-  return out
-}
-
-export const totalLevels = worlds.reduce((n, w) => n + w.levels.length, 0)

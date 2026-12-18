@@ -1,16 +1,18 @@
-# 🐍 PyQuest — научи Python, като играеш
+# 🐍 PyQuest — научи Python, като играеш / learn Python by playing
+
+Интерфейсът и всички уроци са на **български и английски** (превключвател BG / EN горе вдясно и в Профил; изборът се помни).
 
 Quasar (Vue 3) приложение-игра за изучаване на Python в пет свята:
 
 | Свят | Теми | Основни източници |
 |---|---|---|
 | 🐍 Остров Python | променливи, оператори, цикли, низове, колекции, функции, генератори, ООП | McGrath *Python in easy steps*, Inden *Python Challenges* |
-| 🧮 Планината на числата | прости числа, рекурсия, бройни системи, производни, интеграли, NumPy | Inden, McIntyre *Learn Calculus with Python*, Rayfield *Applied Math with Python* |
+| 🏔️ Планината на числата | прости числа, рекурсия, бройни системи, производни, интеграли, NumPy | Inden, McIntyre *Learn Calculus with Python*, Rayfield *Applied Math with Python* |
 | ⚛️ Лабораторията | кинематика, Ойлер, Рунге–Кута 4, корени, Монте Карло, орбити (Верле) | Gingrich *Computational Physics Using Python*, McIntyre |
 | 📊 Градът на данните | статистика, pandas, корелация, регресия, A/B тест, визуализация | Tuckfield *Dive Into Data Science*, Dale *Data Visualization with Python and JavaScript*, Rayfield |
 | 🤖 Кулата на AI | агентен цикъл, инструменти, памет, RAG, k-NN, перцептрон | Gaurav *Building AI Agents with Python*, Tuckfield |
 
-**31 мисии** (всяка: теория → пример за пускане → тест → задача с автоматични тестове), **94 въпроса**, **10 пъзела „Ловец на бъгове“**.
+**31 мисии** (всяка: разширена теория с източници и линкове → пример за пускане → тест → задача с автоматични тестове), **125 въпроса**, **10 пъзела „Ловец на бъгове“** — всичко на BG и EN.
 
 ## Игрови механики
 - XP и нива на играча (от 🥚 „Яйце на питон“ до 🐉 „Велик питон“)
@@ -40,7 +42,8 @@ npm run build      # статичен сайт в dist/spa
 
 ## Структура
 ```
-src/content/        уроци: python.js, math.js, physics.js, data.js, ai.js, bugs.js
+src/content/        уроци (BG+EN): python.js, math.js, physics.js, data.js, ai.js, bugs.js
+src/i18n/           текстове на интерфейса: bg.js, en.js
 src/stores/game.js  XP, звезди, кристали, трофеи, запис
 src/services/       python.js (клиент към worker-а), markdown.js, fx.js (звуци, конфети), daily.js
 src/components/     CodeEditor (CodeMirror 6), CodeRunner, QuizBox, MdView
@@ -48,7 +51,12 @@ src/pages/          Карта, Свят, Ниво, Арена, Бъгове, Д
 public/py-worker.mjs  Pyodide worker
 ```
 
+## Езици (vue-i18n)
+- Текстовете на интерфейса са в `src/i18n/bg.js` и `src/i18n/en.js`; `src/boot/i18n.js` настройва vue-i18n и езика на Quasar.
+- Уроците са двуезични в самите файлове: всяко поле, което се различава, е `L('български', 'English')` (`src/content/i18n.js`). Кодът, който е еднакъв и на двата езика, се пише веднъж.
+- Python съобщенията (Traceback, `input()`) също следват избрания език.
+
 ## Добавяне на нова мисия
-Добави обект в `levels` на съответния свят в `src/content/*.js`:
+Добави обект в `levels` на съответния свят в `src/content/*.js` (текстовете — с `L(bg, en)`):
 `{ id, title, emoji, xp, source, theory, example: { code }, quiz: [...], challenge: { task, starter, solution, hints, tests: [{ name, code }] } }`.
 В тестовете са достъпни имената от кода на ученика, плюс `_output` (целият отпечатан текст) и `_source` (самият код).
