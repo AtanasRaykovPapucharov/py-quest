@@ -3,6 +3,8 @@
     <q-header class="game-header">
       <q-toolbar class="q-py-xs">
         <q-btn flat dense round icon="menu" :aria-label="t('nav.menu')" class="lt-md" @click="drawer = !drawer" />
+        <!-- обратно към Game Book Hub (на телефон – само логото) -->
+        <gbh-hub-link class="q-mx-sm" style="--gbh-link-color: var(--yellow); --gbh-link-text: #e8ecff; --gbh-link-bg: rgba(255, 255, 255, 0.06); --gbh-link-border: rgba(255, 255, 255, 0.16)"></gbh-hub-link>
         <router-link to="/" class="brand row items-center no-wrap">
           <img src="favicon.svg" alt="" width="30" height="30">
           <span class="brand-text q-ml-sm">Py<span class="text-secondary">Quest</span></span>

@@ -2,13 +2,18 @@
 import { defineConfig } from '#q-app'
 
 export default defineConfig(() => ({
-  boot: ['i18n'],
+  // gbh е първи: облачният запис от Game Book Hub се връща, преди играта да прочете localStorage
+  boot: ['gbh', 'i18n'],
   css: ['app.scss'],
   extras: ['material-icons', 'material-symbols-rounded'],
   build: {
     target: { browser: ['es2022', 'firefox115', 'chrome115', 'safari16'], node: 'node22' },
     vueRouterMode: 'hash', // works from any folder / static host without server rewrites
-    publicPath: './'
+    publicPath: './', // относителни пътища – работи и на собствения адрес, и под gamebookhub.com/pyquest/
+    // <gbh-hub-link> е custom element от gamebookhub.com/embed/hub-link.js
+    viteVuePluginOptions: {
+      template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('gbh-') } }
+    }
   },
   devServer: { open: false },
   framework: {

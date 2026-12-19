@@ -46,6 +46,9 @@ code, .mono {
 .brand { text-decoration: none; color: inherit; margin-left: 4px; }
 .brand-text { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
 @media (max-width: 400px) { .brand-text { display: none; } }
+/* с бутона към Game Book Hub в хедъра: на телефон – само знакът на играта, на най-тесните – и без него */
+@media (max-width: 599px) { .brand-text { display: none; } }
+@media (max-width: 359px) { .brand { display: none; } }
 .stat-chip {
   padding: 4px 10px;
   border-radius: 999px;
