@@ -1,5 +1,5 @@
 export default {
-  app: { tagline: 'Learn Python by playing.' },
+  app: { tagline: 'Learn Python by playing.', description: 'PyQuest — a game for learning Python: logic, programming, maths, physics, data analysis and AI. Real Python in your browser.', loading: 'Loading…', slow: 'Taking longer than usual…', retry: 'Try again' },
   lang: { bg: 'Български', en: 'English', switch: 'Language' },
   nav: {
     map: 'Adventure map', daily: 'Daily quest', dailyCaption: '×2 XP', arena: 'Arena', arenaCaption: 'Best: {n}',

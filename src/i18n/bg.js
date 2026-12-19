@@ -1,5 +1,5 @@
 export default {
-  app: { tagline: 'Научи Python, като играеш.' },
+  app: { tagline: 'Научи Python, като играеш.', description: 'PyQuest — игра за изучаване на Python: логика, програмиране, математика, физика, анализ на данни и AI. Истински Python в браузъра.', loading: 'Зареждане…', slow: 'Зарежда се по-бавно от обикновено…', retry: 'Опитай отново' },
   lang: { bg: 'Български', en: 'English', switch: 'Език' },
   nav: {
     map: 'Карта на приключението', daily: 'Дневна мисия', dailyCaption: '×2 XP', arena: 'Арена', arenaCaption: 'Рекорд: {n}',

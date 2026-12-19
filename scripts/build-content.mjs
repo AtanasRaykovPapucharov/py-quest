@@ -57,6 +57,22 @@ const raw = {
 const builtAt = new Date().toISOString()
 mkdirSync('src/content/generated', { recursive: true })
 
+// Small, language-independent structure for the game store (ids, xp, counts).
+// It is bundled with the app; the big per-language lesson files are loaded on demand.
+const structure = {
+  meta: { builtAt },
+  worlds: raw.worlds.map((w) => ({
+    id: w.id,
+    unlockStars: w.unlockStars,
+    levels: w.levels.map((l) => ({
+      id: l.id, xp: l.xp, boss: !!l.boss, quizCount: l.quiz.length,
+      practice: l.practice.map((p) => ({ id: p.id, stars: p.stars }))
+    }))
+  })),
+  bugs: raw.bugs.map((b) => ({ id: b.id, xp: b.xp }))
+}
+writeFileSync('src/content/generated/structure.json', JSON.stringify(structure))
+
 for (const loc of LOCALES) {
   const out = localize(raw, loc)
   // sanity checks: every lesson must have text in this language

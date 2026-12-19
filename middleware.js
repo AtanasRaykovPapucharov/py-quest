@@ -37,8 +37,10 @@ import { jwtVerify, SignJWT } from 'jose'
 import { next } from '@vercel/functions'
 
 export const config = {
-  // Пускаме иконите/манифеста свободно (нужни за "Add to Home Screen")
-  matcher: '/((?!favicon\\.ico|favicon\\.svg|robots\\.txt|icons/|manifest\\.json|manifest\\.webmanifest|sw\\.js).*)'
+  // Пускаме иконите/манифеста свободно (нужни за "Add to Home Screen"),
+  // както и публичния Python (Pyodide, ~6 MB в 6 файла) – той не е съдържание на книгата,
+  // а така тези големи файлове не минават през пазача при всяко зареждане.
+  matcher: '/((?!favicon\\.ico|favicon\\.svg|robots\\.txt|icons/|manifest\\.json|manifest\\.webmanifest|sw\\.js|pyodide/|py-worker\\.mjs).*)'
 }
 
 const COOKIE = 'gbh_session'
@@ -76,11 +78,17 @@ function envUrl(name) {
 // Ниво на достъп от хъба: 'open' (без вход) | 'login' | 'paid'. Кеш 60 с в паметта.
 const GATE_TTL = 60_000
 let gateCache = { at: 0, value: '' }
+let gateInFlight = null
 async function bookGate(slug) {
   const base = envUrl('SUPABASE_URL')
   const key = String(process.env.SUPABASE_ANON_KEY || '').trim()
   if (!base || !key) return 'login'
   if (gateCache.value && Date.now() - gateCache.at < GATE_TTL) return gateCache.value
+  // браузърът иска десетина файла наведнъж – питаме хъба веднъж за всички, не по веднъж за файл
+  if (!gateInFlight) gateInFlight = fetchGate(slug, base, key).finally(() => { gateInFlight = null })
+  return gateInFlight
+}
+async function fetchGate(slug, base, key) {
   try {
     const r = await fetch(`${base}/rest/v1/rpc/book_gate`, {
       method: 'POST',

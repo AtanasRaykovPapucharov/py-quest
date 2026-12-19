@@ -68,7 +68,7 @@
       </q-list>
       <div class="q-pa-md text-caption text-grey-7">
         <q-icon name="memory" /> {{ t('py.label') }}: {{ pyLabel }}
-        <div class="q-mt-xs">PyQuest v1.4 · {{ builtLabel }}</div>
+        <div class="q-mt-xs">PyQuest v1.5 · {{ builtLabel }}</div>
       </div>
     </q-drawer>
 
@@ -109,9 +109,22 @@ const nav = computed(() => [
 const builtLabel = contentBuiltAt ? new Date(contentBuiltAt).toLocaleString(locale.value === 'bg' ? 'bg-BG' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''
 const pyLabel = computed(() => pyState.status === 'ready' ? t('py.ready', { v: pyState.version }) : t('py.' + pyState.status))
 
+// Run a task once the page has fully loaded and the browser is idle,
+// so background downloads never compete with the first screen.
+function whenIdle (fn, delay) {
+  const go = () => setTimeout(() => (window.requestIdleCallback || ((cb) => setTimeout(cb, 1)))(fn, { timeout: 5000 }), delay)
+  if (document.readyState === 'complete') go()
+  else window.addEventListener('load', go, { once: true })
+}
+
 onMounted(() => {
   game.touchStreak()
-  // Start downloading Python quietly so the first run is quick.
-  setTimeout(() => warmUp(), 1500)
+  const conn = navigator.connection || {}
+  const slowNet = conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')
+  // The code editor is ~0.5 MB — fetch it in the background so the first mission opens instantly.
+  whenIdle(() => { import('@/pages/LevelPage.vue').catch(() => {}) }, 1500)
+  // Python (Pyodide, ~6 MB) is started early only on a good connection; otherwise
+  // it loads when a page with a code editor opens (CodeRunner calls warmUp itself).
+  if (!slowNet) whenIdle(() => warmUp(), 4000)
 })
 </script>

@@ -5,11 +5,16 @@ export default defineConfig(() => ({
   // gbh е първи: облачният запис от Game Book Hub се връща, преди играта да прочете localStorage
   boot: ['gbh', 'i18n'],
   css: ['app.scss'],
-  extras: ['material-icons', 'material-symbols-rounded'],
+  // only the classic Material Icons are used (the 5 MB Material Symbols font was removed)
+  extras: ['material-icons'],
   build: {
     target: { browser: ['es2022', 'firefox115', 'chrome115', 'safari16'], node: 'node22' },
     vueRouterMode: 'hash', // works from any folder / static host without server rewrites
     publicPath: './', // относителни пътища – работи и на собствения адрес, и под gamebookhub.com/pyquest/
+    extendViteConf (viteConf) {
+      // Lesson files become JSON.parse('…') modules — parsed much faster than object literals
+      viteConf.json = { ...(viteConf.json || {}), stringify: true }
+    },
     // <gbh-hub-link> е custom element от gamebookhub.com/embed/hub-link.js
     viteVuePluginOptions: {
       template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('gbh-') } }
@@ -34,6 +39,6 @@ export default defineConfig(() => ({
     },
     lang: 'bg',
     iconSet: 'material-icons',
-    plugins: ['Notify', 'Dialog', 'LocalStorage']
+    plugins: ['Notify', 'Dialog', 'LocalStorage', 'Loading']
   }
 }))

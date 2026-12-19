@@ -272,7 +272,7 @@ export const useGameStore = defineStore('game', {
       let stars = 0
       if (p.challenge) {
         stars = 1
-        if (p.quizBest === level.quiz.length) stars++
+        if (p.quizBest === level.quizCount) stars++
         if (!p.hintsUsed && !p.solutionShown) stars++
       }
       if (stars > p.stars) {

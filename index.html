@@ -11,6 +11,21 @@
     <meta name="msapplication-tap-highlight" content="no">
     <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#0b1020">
+    <!-- по-бърза първа връзка към облачния запис (Game Book Hub API) и към хъба -->
+    <link rel="preconnect" href="https://cnuswftyjhnbghkxkqup.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://gamebookhub.com">
+    <script>
+      // Language, tab title and description before anything else loads (the app keeps them in sync later).
+      (function () {
+        var l
+        try { l = localStorage.getItem('pyquest-locale') } catch (e) {}
+        if (l !== 'bg' && l !== 'en') l = (navigator.language || 'bg').toLowerCase().indexOf('bg') === 0 ? 'bg' : 'en'
+        window.__pqLang = l
+        document.documentElement.lang = l
+        document.title = l === 'bg' ? 'PyQuest – научи Python, като играеш | Game Book Hub' : 'PyQuest – learn Python by playing | Game Book Hub'
+      })()
+    </script>
     <!-- gbh-seo -->
     <link rel="canonical" href="https://gamebookhub.com/pyquest/">
     <meta property="og:type" content="website">
@@ -28,10 +43,77 @@
     <meta name="twitter:description" content="Игра за Python, математика, физика, данни и AI: 6 свята, 48 мисии, тестове, босове, арена и 29 трофея. Python работи направо в браузъра.">
     <meta name="twitter:image" content="https://gamebookhub.com/og/pyquest.jpg?v=3">
     <!-- /gbh-seo -->
-    <!-- бутонът „обратно към Game Book Hub“ (<gbh-hub-link> в хедъра) -->
-    <script src="https://gamebookhub.com/embed/hub-link.js" defer></script>
+    <!-- бутонът „обратно към Game Book Hub“ (<gbh-hub-link> в хедъра); async – не забавя играта -->
+    <script src="https://gamebookhub.com/embed/hub-link.js" async></script>
+    <style>
+      html, body { background: #0b1020; margin: 0; }
+      #pq-splash {
+        position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; background: radial-gradient(1200px 600px at 50% 0%, #17224a 0%, #0b1020 60%);
+        color: #e8ecf8; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+        transition: opacity .35s ease, visibility .35s ease;
+      }
+      #pq-splash.pq-hide { opacity: 0; visibility: hidden; }
+      #pq-splash .pq-logo { width: 96px; height: 96px; filter: drop-shadow(0 10px 30px rgba(75, 139, 190, .35)); animation: pq-float 2.4s ease-in-out infinite; }
+      #pq-splash .pq-logo .pq-ghost { opacity: .22; }
+      #pq-splash .pq-logo .pq-pen { stroke-dasharray: 100; stroke-dashoffset: 100; animation: pq-draw 2s ease-in-out infinite; }
+      #pq-splash .pq-logo .pq-pen.pq-y { animation-delay: .5s; }
+      #pq-splash .pq-logo circle { animation: pq-blink 1.6s ease-in-out infinite; }
+      #pq-splash .pq-name { font-size: 28px; font-weight: 800; letter-spacing: .5px; }
+      #pq-splash .pq-name b { color: #ffd43b; }
+      #pq-splash .pq-bar { width: 200px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; position: relative; }
+      #pq-splash .pq-bar::after {
+        content: ''; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; border-radius: 4px;
+        background: linear-gradient(90deg, #4b8bbe, #ffd43b); animation: pq-slide 1.2s ease-in-out infinite;
+      }
+      #pq-splash .pq-text { font-size: 14px; color: #9aa6c7; min-height: 20px; text-align: center; padding: 0 24px; }
+      #pq-splash button {
+        display: none; border: 0; border-radius: 999px; padding: 9px 20px; font: inherit; font-weight: 700; cursor: pointer;
+        background: #ffd43b; color: #0b1020;
+      }
+      #pq-splash.pq-slow button { display: inline-block; }
+      @keyframes pq-draw { 0% { stroke-dashoffset: 100; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+      @keyframes pq-blink { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+      @keyframes pq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes pq-slide { 0% { left: -40%; } 100% { left: 100%; } }
+      @media (prefers-reduced-motion: reduce) {
+        #pq-splash *, #pq-splash *::after { animation: none !important; stroke-dashoffset: 0 !important; }
+      }
+    </style>
   </head>
   <body>
+    <div id="pq-splash" role="status" aria-live="polite">
+      <svg class="pq-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#121a2f"/>
+        <path class="pq-ghost" d="M18 40c0-10 8-12 14-12s14-2 14-12" fill="none" stroke="#4b8bbe" stroke-width="8" stroke-linecap="round"/>
+        <path class="pq-ghost" d="M18 40c0 6 6 8 14 8" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/>
+        <path class="pq-pen" pathLength="100" d="M18 40c0-10 8-12 14-12s14-2 14-12" fill="none" stroke="#4b8bbe" stroke-width="8" stroke-linecap="round"/>
+        <path class="pq-pen pq-y" pathLength="100" d="M18 40c0 6 6 8 14 8" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="46" cy="16" r="3" fill="#ffd43b"/>
+      </svg>
+      <div class="pq-name">Py<b>Quest</b></div>
+      <div class="pq-bar"></div>
+      <div class="pq-text" id="pq-splash-text"></div>
+      <button type="button" id="pq-splash-retry" onclick="location.reload()"></button>
+    </div>
+    <script>
+      // Loading screen: shown until the app has mounted its first page (see App.vue).
+      (function () {
+        var bg = window.__pqLang === 'bg'
+        var el = document.getElementById('pq-splash')
+        var text = document.getElementById('pq-splash-text')
+        text.textContent = bg ? 'Зареждане…' : 'Loading…'
+        document.getElementById('pq-splash-retry').textContent = bg ? 'Опитай отново' : 'Try again'
+        function slow () {
+          if (!document.getElementById('pq-splash')) return
+          el.classList.add('pq-slow')
+          text.textContent = bg ? 'Зарежда се по-бавно от обикновено…' : 'Taking longer than usual…'
+        }
+        window.__pqSlowTimer = setTimeout(slow, 12000)
+        // a failed download (e.g. lost connection) shows the retry button straight away
+        window.addEventListener('unhandledrejection', function () { setTimeout(slow, 1500) })
+      })()
+    </script>
     <!-- quasar:entry-point -->
   </body>
 </html>
