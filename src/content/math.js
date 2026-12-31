@@ -6,7 +6,7 @@ import { L, py, md } from './i18n.js'
 export default {
   id: 'math',
   title: L('Планината на числата', 'Number Mountain'),
-  subtitle: L('Прости числа, рекурсия, производни, интеграли, матрици', 'Primes, recursion, derivatives, integrals, matrices'),
+  subtitle: L('Прости числа, рекурсия, производни, интеграли, вероятности, оптимизация, матрици', 'Primes, recursion, derivatives, integrals, probability, optimisation, matrices'),
   icon: 'functions',
   emoji: '🏔️',
   color: '#ffd43b',

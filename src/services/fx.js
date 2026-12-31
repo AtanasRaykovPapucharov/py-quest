@@ -10,8 +10,12 @@ const SOUNDS = {
   tick: [[1200, 0.03]]
 }
 
+// a short buzz on phones that support it (Android; iOS ignores it)
+const BUZZ = { wrong: [40, 50, 40], correct: 15, win: [30, 40, 60] }
+
 export function playSound (enabled, name) {
   if (!enabled) return
+  try { if (BUZZ[name] && navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(BUZZ[name]) } catch (e) { /* ignore */ }
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)()
     let t = ctx.currentTime

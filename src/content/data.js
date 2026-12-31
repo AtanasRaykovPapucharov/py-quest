@@ -6,7 +6,7 @@ import { L, py, md } from './i18n.js'
 export default {
   id: 'data',
   title: L('Градът на данните', 'Data City'),
-  subtitle: L('Статистика, pandas, корелация, регресия, A/B тестове', 'Statistics, pandas, correlation, regression, A/B tests'),
+  subtitle: L('Статистика, pandas, регресия, A/B тестове, k-means, SQL', 'Statistics, pandas, regression, A/B tests, k-means, SQL'),
   icon: 'insights',
   emoji: '📊',
   color: '#3ddc97',

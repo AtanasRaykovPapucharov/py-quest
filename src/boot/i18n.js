@@ -8,7 +8,7 @@ import en from '@/i18n/en'
 import { loadContent, contentFor, isContentLoaded } from '@/content'
 
 const KEY = 'pyquest-locale'
-const NAV_TITLES = { arena: 'nav.arena', bugs: 'nav.bugs', daily: 'nav.daily', playground: 'nav.playground', trophies: 'nav.trophies', profile: 'nav.profile' }
+const NAV_TITLES = { arena: 'nav.arena', bugs: 'nav.bugs', daily: 'nav.daily', playground: 'nav.playground', labs: 'labs.nav', cheatsheet: 'cheat.nav', trophies: 'nav.trophies', profile: 'nav.profile' }
 let appRouter = null
 
 function initialLocale () {

@@ -6,7 +6,7 @@ import { L, py, md } from './i18n.js'
 export default {
   id: 'python',
   title: L('Остров Python', 'Python Island'),
-  subtitle: L('Променливи, цикли, функции и обекти', 'Variables, loops, functions and objects'),
+  subtitle: L('Променливи, цикли, функции, файлове, сортиране и обекти', 'Variables, loops, functions, files, sorting and objects'),
   icon: 'terminal',
   emoji: '🐍',
   color: '#4b8bbe',

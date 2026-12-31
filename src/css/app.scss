@@ -3,6 +3,31 @@
 // Bundled colour emoji (Noto Emoji, COLRv1, subset to the icons the app uses — ~75 KB).
 // Placed after Apple Color Emoji (macOS/iOS have every icon) and before the system
 // Windows/Linux fonts, whose older versions lack icons such as 🧠 🧰 🧩 🧬 and flags.
+// Material Icons — only the icons PyQuest uses (scripts/subset-icons.py); same CSS as @quasar/extras
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/material-icons-subset.woff2') format('woff2');
+}
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'liga';
+}
+
 @font-face {
   font-family: 'PyQuest Emoji';
   src: url('../assets/fonts/pyquest-emoji.woff2') format('woff2');
@@ -393,3 +418,97 @@ code, .mono {
 .practice-card.solved { border-left-color: #3ddc97; }
 .practice-stars { color: #ffd43b; letter-spacing: 2px; font-size: 18px; text-shadow: 0 0 10px rgba(255, 212, 59, 0.35); }
 .review-badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: #ff5c7a; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; }
+
+// ───────────── Interactive labs (src/labs) ─────────────
+.lab-slot { margin: 22px 0; }
+.lab-placeholder { min-height: 320px; border-radius: 18px; background: rgba(255, 255, 255, 0.02); }
+.lab-frame {
+  margin: 0;
+  border: 1px solid rgba(255, 212, 59, 0.18);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #141d38, #0f1630);
+  padding: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.lab-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.lab-emoji { font-size: 28px; line-height: 1; }
+.lab-title { font-weight: 800; font-size: 16px; color: #fff; }
+.lab-hint { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+.lab-lock { flex: none; transition: transform 0.2s; }
+.lab-lock.pulse { animation: labPulse 0.9s ease; }
+@keyframes labPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 212, 59, 0); }
+  30% { transform: scale(1.18); box-shadow: 0 0 0 10px rgba(255, 212, 59, 0.25); }
+}
+.lab-body { position: relative; }
+.lab-stage { position: relative; width: 100%; border-radius: 12px; overflow: hidden; line-height: 0; }
+.lab-stage canvas { display: block; touch-action: none; border-radius: 12px; }
+.lab-stage canvas.grab { cursor: grab; }
+.lab-stage canvas.grab:active { cursor: grabbing; }
+// locked (touch screens): the page scrolls through the lab; a transparent shield catches taps
+.lab-locked .lab-body > :not(.lab-shield) { pointer-events: none; }
+.lab-locked .lab-stage canvas { touch-action: pan-y; }
+.lab-shield { position: absolute; inset: 0; z-index: 2; touch-action: pan-x pan-y; background: transparent; }
+.lab-locked .lab-body { opacity: 0.92; }
+.lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.lab-slider { display: flex; align-items: center; gap: 10px; flex: 1 1 180px; min-width: 160px; font-size: 13px; color: var(--text-dim); }
+.lab-slider > span { white-space: nowrap; min-width: 64px; font-variant-numeric: tabular-nums; }
+.lab-slider .q-slider { flex: 1; }
+.lab-slider.wide { flex-basis: 100%; }
+.lab-readout { margin-top: 8px; font-size: 13.5px; color: #c9d3f2; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.lab-readout code, .lab-table code { background: rgba(255, 255, 255, 0.07); padding: 1px 6px; border-radius: 6px; color: var(--yellow); }
+.lab-wait, .lab-fail { min-height: 220px; display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
+.lab-svg { width: 100%; height: auto; max-height: 300px; display: block; background: #0e1530; border-radius: 12px; }
+.lab-svg text { fill: #c9d3f2; font: 600 13px system-ui, sans-serif; }
+.lab-svg .wire { stroke: rgba(255, 255, 255, 0.18); stroke-width: 5; fill: none; stroke-linecap: round; transition: stroke 0.25s; }
+.lab-svg .wire.on { stroke: var(--yellow); filter: drop-shadow(0 0 4px rgba(255, 212, 59, 0.7)); }
+.lab-svg .wire.carry { stroke-dasharray: 2 0; }
+.lab-svg .gate { fill: #1b2750; stroke: var(--blue); stroke-width: 2.5; transition: fill 0.3s; }
+.lab-svg .gate.active { fill: #2b3c76; stroke: var(--yellow); }
+.lab-svg .gate-name { font-size: 18px; font-weight: 800; fill: #fff; }
+.lab-svg .gate-name.small { font-size: 15px; }
+.lab-svg .gate-sub, .lab-svg .caption { fill: var(--text-dim); font-size: 12px; }
+.lab-svg .caption { font-size: 15px; fill: #fff; }
+.lab-svg .switch, .lab-svg .bitbtn { cursor: pointer; outline: none; }
+.lab-svg .switch rect { fill: #26314f; stroke: rgba(255, 255, 255, 0.2); transition: fill 0.2s; }
+.lab-svg .switch rect.on { fill: #3d6f97; }
+.lab-svg .switch circle { fill: #fff; transition: cx 0.2s; }
+.lab-svg .switch:focus-visible rect, .lab-svg .bitbtn:focus-visible rect { stroke: var(--yellow); stroke-width: 3; }
+.lab-svg .bitbtn rect, .lab-svg .out { fill: #26314f; stroke: rgba(255, 255, 255, 0.2); }
+.lab-svg .bitbtn rect.on, .lab-svg .out.on { fill: var(--yellow); }
+.lab-svg .lamp { fill: #2a2f45; stroke: rgba(255, 255, 255, 0.25); stroke-width: 2; transition: fill 0.25s; }
+.lab-svg .lamp.on { fill: var(--yellow); filter: drop-shadow(0 0 14px rgba(255, 212, 59, 0.9)); }
+.lab-svg .lamp-text { font-size: 20px; font-weight: 800; }
+.lab-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 13.5px; }
+.lab-table th, .lab-table td { padding: 5px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+.lab-table tr.current td { background: rgba(255, 212, 59, 0.12); color: #fff; }
+.bits-row { display: flex; align-items: center; gap: 4px; margin: 6px 0; flex-wrap: nowrap; overflow-x: auto; }
+.bits-label { width: 18px; font-weight: 800; color: var(--yellow); text-align: center; flex: none; }
+.bit {
+  flex: 1 1 0; min-width: 30px; max-width: 54px; padding: 6px 0 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #1b2340; color: #c9d3f2; display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit;
+}
+.bit.on { background: var(--yellow); color: #0b1020; border-color: var(--yellow); }
+.bit.res { cursor: default; }
+.bit-v { font-weight: 800; font-size: 17px; line-height: 1.1; }
+.bit-w { font-size: 10px; opacity: 0.7; }
+.bits-num { margin-left: 8px; font-weight: 800; min-width: 56px; font-variant-numeric: tabular-nums; flex: none; }
+.labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 18px; }
+.labs-grid .lab-slot { margin: 0; }
+.lab-card-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 599px) {
+  .lab-frame { padding: 10px; border-radius: 14px; }
+  .lab-emoji { font-size: 24px; }
+}
+
+// ───────────── Search dialog ─────────────
+.search-card { width: min(640px, 94vw); max-height: 80vh; display: flex; flex-direction: column; background: #121a2f; border-radius: 18px; }
+.search-results { overflow-y: auto; }
+.search-hit { border-radius: 12px; }
+.search-hit .snip { color: var(--text-dim); font-size: 12.5px; }
+.search-hit mark { background: rgba(255, 212, 59, 0.3); color: #fff; border-radius: 3px; padding: 0 2px; }
+.lab-section-title { margin: 26px 0 0; font-size: 1.15rem; font-weight: 800; color: var(--yellow); }
+.lab-svg .bitbtn rect.on + text, .lab-svg .out.on + text { fill: #0b1020; }
+.cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.cheat-card { padding: 16px; display: flex; flex-direction: column; }
+.cheat-code { margin: 0; flex: 1; font-size: 12.5px; max-height: 340px; overflow: auto; }

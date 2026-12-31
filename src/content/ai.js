@@ -6,7 +6,7 @@ import { L, py, md } from './i18n.js'
 export default {
   id: 'ai',
   title: L('Кулата на AI', 'The AI Tower'),
-  subtitle: L('Агенти, инструменти, памет, търсене, машинно обучение', 'Agents, tools, memory, retrieval, machine learning'),
+  subtitle: L('Агенти, инструменти, памет, RAG, планиране, тестове, невронни мрежи', 'Agents, tools, memory, RAG, planning, testing, neural networks'),
   icon: 'smart_toy',
   emoji: '🤖',
   color: '#ff7eb6',

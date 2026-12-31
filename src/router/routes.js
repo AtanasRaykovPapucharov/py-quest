@@ -10,6 +10,8 @@ const routes = [
       { path: 'bugs', name: 'bugs', component: () => import('@/pages/BugHuntPage.vue') },
       { path: 'daily', name: 'daily', component: () => import('@/pages/DailyPage.vue') },
       { path: 'playground', name: 'playground', component: () => import('@/pages/PlaygroundPage.vue') },
+      { path: 'labs', name: 'labs', component: () => import('@/pages/LabsPage.vue') },
+      { path: 'cheatsheet', name: 'cheatsheet', component: () => import('@/pages/CheatSheetPage.vue') },
       { path: 'trophies', name: 'trophies', component: () => import('@/pages/TrophiesPage.vue') },
       { path: 'profile', name: 'profile', component: () => import('@/pages/ProfilePage.vue') }
     ]

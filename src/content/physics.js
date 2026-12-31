@@ -6,7 +6,7 @@ import { L, py, md } from './i18n.js'
 export default {
   id: 'physics',
   title: L('Лабораторията', 'The Laboratory'),
-  subtitle: L('Движение, диференциални уравнения, Монте Карло, орбити', 'Motion, differential equations, Monte Carlo, orbits'),
+  subtitle: L('Движение, диференциални уравнения, Монте Карло, хаос, Фурие, орбити', 'Motion, differential equations, Monte Carlo, chaos, Fourier, orbits'),
   icon: 'science',
   emoji: '⚛️',
   color: '#b388ff',

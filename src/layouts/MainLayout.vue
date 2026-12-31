@@ -9,6 +9,9 @@
           <img src="favicon.svg" alt="" width="30" height="30">
           <span class="brand-text q-ml-sm">Py<span class="text-secondary">Quest</span></span>
         </router-link>
+        <q-btn flat round dense icon="search" color="grey-4" class="q-ml-xs" :aria-label="t('search.open')" @click="openSearch">
+          <q-tooltip>{{ t('search.open') }}</q-tooltip>
+        </q-btn>
         <q-space />
 
         <div class="stats row items-center no-wrap q-gutter-x-sm">
@@ -68,9 +71,11 @@
       </q-list>
       <div class="q-pa-md text-caption text-grey-7">
         <q-icon name="memory" /> {{ t('py.label') }}: {{ pyLabel }}
-        <div class="q-mt-xs">PyQuest v1.5 · {{ builtLabel }}</div>
+        <div class="q-mt-xs">PyQuest v1.6 · {{ builtLabel }}</div>
       </div>
     </q-drawer>
+
+    <SearchDialog v-if="searchLoaded" v-model="searchOpen" />
 
     <q-page-container>
       <router-view v-slot="{ Component }">
@@ -83,18 +88,40 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGameStore } from '@/stores/game'
 import { bugs, contentBuiltAt } from '@/content'
 import { useContent } from '@/composables/content'
 import { pyState, warmUp } from '@/services/python'
 import { setLocale } from '@/boot/i18n'
+import { LAB_META } from '@/labs/registry'
+// the search dialog is downloaded only when it is first opened
 
 const { t, locale } = useI18n()
 const game = useGameStore()
 const content = useContent()
 const drawer = ref(false)
+
+const LAB_COUNT = Object.keys(LAB_META).length
+const SearchDialog = defineAsyncComponent(() => import('@/components/SearchDialog.vue'))
+const searchOpen = ref(false)
+const searchLoaded = ref(false)
+function openSearch () {
+  searchLoaded.value = true
+  searchOpen.value = true
+}
+// Ctrl+K / ⌘K or “/” opens the search from anywhere (not while typing in a field or the code editor)
+function onSearchKey (e) {
+  const typing = /input|textarea/i.test(e.target?.tagName) || e.target?.isContentEditable
+  if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+    e.preventDefault()
+    if (searchOpen.value) searchOpen.value = false
+    else openSearch()
+  }
+}
+window.addEventListener('keydown', onSearchKey)
+onBeforeUnmount(() => window.removeEventListener('keydown', onSearchKey))
 
 const nav = computed(() => [
   { to: '/', emoji: '🗺️', label: t('nav.map') },
@@ -102,6 +129,8 @@ const nav = computed(() => [
   { to: '/arena', emoji: '⚡', label: t('nav.arena'), caption: t('nav.arenaCaption', { n: game.arenaBest }) },
   { to: '/bugs', emoji: '🐞', label: t('nav.bugs'), caption: `${Object.keys(game.bugsSolved).length} / ${bugs.length}` },
   { to: '/playground', emoji: '🧪', label: t('nav.playground') },
+  { to: '/cheatsheet', emoji: '📜', label: t('cheat.nav') },
+  { to: '/labs', emoji: '🔬', label: t('labs.nav'), caption: t('labs.navCaption', { n: LAB_COUNT }) },
   { to: '/trophies', emoji: '🏆', label: t('nav.trophies'), caption: t('nav.trophiesCaption', { n: Object.keys(game.achievements).length }) },
   { to: '/profile', emoji: '⚙️', label: t('nav.profile') }
 ])

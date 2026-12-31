@@ -4,10 +4,16 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { EditorView, basicSetup } from 'codemirror'
-import { keymap } from '@codemirror/view'
-import { indentWithTab } from '@codemirror/commands'
+// A lean editor setup (instead of codemirror's basicSetup): no search panel, lint or folding,
+// which learners do not need here — the editor chunk is noticeably smaller.
+import {
+  EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
+  highlightSpecialChars, drawSelection
+} from '@codemirror/view'
 import { EditorState } from '@codemirror/state'
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { indentOnInput, bracketMatching } from '@codemirror/language'
+import { closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap } from '@codemirror/autocomplete'
 import { python } from '@codemirror/lang-python'
 import { oneDark } from '@codemirror/theme-one-dark'
 
@@ -27,12 +33,23 @@ onMounted(() => {
     state: EditorState.create({
       doc: props.modelValue,
       extensions: [
-        basicSetup,
+        // first = highest priority: Ctrl/⌘+Enter and Shift+Enter run the code
         keymap.of([
           { key: 'Mod-Enter', run: () => { emit('run'); return true } },
           { key: 'Shift-Enter', run: () => { emit('run'); return true } },
           indentWithTab
         ]),
+        lineNumbers(),
+        highlightActiveLineGutter(),
+        highlightSpecialChars(),
+        history(),
+        drawSelection(),
+        indentOnInput(),
+        bracketMatching(),
+        closeBrackets(),
+        autocompletion(),
+        highlightActiveLine(),
+        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...completionKeymap]),
         python(),
         oneDark,
         EditorState.tabSize.of(4),

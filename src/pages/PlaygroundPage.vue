@@ -16,9 +16,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import CodeRunner from '@/components/CodeRunner.vue'
+import { useGameStore } from '@/stores/game'
 import { useContent } from '@/composables/content'
 
 const { t } = useI18n()
@@ -32,4 +34,19 @@ const runner = ref(null)
 function load (code) {
   runner.value?.setCode(code)
 }
+
+// the cheat sheet (and other pages) can open a snippet here: /playground?code=…
+const route = useRoute()
+const router = useRouter()
+const game = useGameStore()
+const { locale } = useI18n()
+onMounted(() => {
+  const code = route.query.code
+  if (typeof code === 'string' && code.trim()) {
+    // the page is re-created when the query is removed, so keep the snippet as the playground draft
+    game.saveDraft(`playground@${locale.value}`, code)
+    load(code)
+    router.replace({ path: '/playground' })
+  }
+})
 </script>

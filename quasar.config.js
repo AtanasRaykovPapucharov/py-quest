@@ -5,8 +5,9 @@ export default defineConfig(() => ({
   // gbh е първи: облачният запис от Game Book Hub се връща, преди играта да прочете localStorage
   boot: ['gbh', 'i18n'],
   css: ['app.scss'],
-  // only the classic Material Icons are used (the 5 MB Material Symbols font was removed)
-  extras: ['material-icons'],
+  // Material Icons come from a 16 KB subset with only the icons we use (src/css/app.scss,
+  // regenerate with scripts/subset-icons.py) instead of the full 125 KB font from @quasar/extras
+  extras: [],
   build: {
     target: { browser: ['es2022', 'firefox115', 'chrome115', 'safari16'], node: 'node22' },
     vueRouterMode: 'hash', // works from any folder / static host without server rewrites

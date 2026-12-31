@@ -102,6 +102,51 @@ export default {
     reason: { theory: 'theory', example: 'example', quiz: 'quiz', mission: 'mission', boss: 'boss defeated!', bug: 'bug fixed', arena: 'arena', daily: 'daily quest ×2', practice: 'practice' }
   },
   ranks: { r1: 'Python egg', r2: 'Pythonling', r3: 'Script scribe', r4: 'Loop lord', r5: 'Function fixer', r6: 'Algorithmist', r7: 'Data scientist', r8: 'Universe simulator', r9: 'AI architect', r10: 'Grand Python' },
+  labs: {
+    nav: 'Labs', navCaption: '{n} interactive', pageTitle: 'Labs',
+    pageSub: 'Interactive 2D and 3D models for the lessons: touch, drag, play. Each lab also appears in its lesson’s theory.',
+    openLesson: 'Open lesson', all: 'All', section: 'Try it yourself',
+    lock: 'Lock (to scroll)', unlock: 'Unlock to interact', failed: 'The lab failed to load. Check your connection.',
+    play: 'Play / pause', step: 'Step', reset: 'Restart', random: 'Random data', clear: 'Clear',
+    kinds: { '2d': '2D', '3d': '3D', drag: 'drag' },
+    'logic-gates': { title: 'Live logic gates', hint: 'Click switches A and B and change the gate — watch the lamp and the table row.' },
+    bits: { title: 'Bit workshop', hint: 'Click the bits of a and b and pick an operation: AND, OR, XOR, NOT or a shift.' },
+    adder: { title: 'Ripple-carry adder', hint: 'Click the bits of both numbers (the least significant is on the right) and run the addition.', run: 'Add', note: 'Each full adder (FA) adds two bits and the carry from its right; the carry “ripples” to the left.' },
+    sorting: {
+      title: 'Sorting race', hint: 'Pick an algorithm and press play — the yellow bars are being compared right now.',
+      bubble: 'Bubble', insertion: 'Insertion', merge: 'Merge', quick: 'Quick',
+      bubbleO: 'O(n²)', insertionO: 'O(n²), fast on nearly sorted data', mergeO: 'O(n log n) always', quickO: 'O(n log n) on average, O(n²) worst case',
+      stats: 'Comparisons: {cmp} · writes: {sw}', done: 'sorted'
+    },
+    hanoi: { title: 'Towers of Hanoi', hint: 'Drag the top disk onto another peg. Never a bigger one on a smaller one!', solve: 'Solve recursively', disks: 'Disks: {n}', moves: 'Moves: {m} (minimum 2ⁿ − 1 = {min})', won: 'Well done!', illegal: 'A bigger disk can’t go on a smaller one.' },
+    tangent: { title: 'The tangent line', hint: 'Drag the yellow point. Shrink h and watch the secant (orange) approach the tangent (green).', secant: 'secant slope' },
+    riemann: { title: 'Riemann sums', hint: 'Increase the number of rectangles n — their total approaches the integral.', left: 'left', mid: 'middle', right: 'right', trap: 'trapezoids', exact: 'exact', error: 'error' },
+    galton: { title: 'Galton board', hint: 'Each ball bounces left or right on every row — and a bell curve appears.', count: 'Balls: {n}', note: 'The yellow line is the binomial distribution B({rows}, p).' },
+    descent3d: { title: 'Gradient descent in 3D', hint: 'Drag to rotate. Drop the ball and change the learning rate α.', bowl: 'bowl', valleys: 'valleys', drop: 'Drop a ball', read: 'Steps: {steps} · f = {f}', diverged: 'α is too large — the ball flew off!' },
+    matrix2d: { title: 'A matrix is a transformation', hint: 'Drag the tips of î (blue) and ĵ (red). The yellow square shows the determinant.', identity: 'identity', rotate: 'rotate 90°', shear: 'shear', scale: 'scale', flip: 'mirror', squash: 'squash', det: 'the area of the square (negative = flipped orientation)' },
+    projectile: { title: 'Launch', hint: 'Drag the green arrow (speed and angle) and let go. Turn on air resistance.', fire: 'Fire!', air: 'Air', read: 'v₀ = {v} m/s, angle {a}°', range: 'range {r} m' },
+    lorenz3d: { title: 'The Lorenz attractor', hint: 'Two trajectories that start 0.000001 apart. Drag to rotate.', read: 'Distance between them: {d} · t = {t}' },
+    fourier: {
+      title: 'Fourier: circles on circles', hint: 'Each circle is one sine wave. Add more terms and watch the wave take shape.',
+      square: 'square', saw: 'sawtooth', triangle: 'triangle', terms: 'Terms: {n}',
+      squareFormula: 'Square wave = (4/π)·(sin x + sin 3x/3 + sin 5x/5 + …)',
+      sawFormula: 'Sawtooth = (2/π)·(sin x − sin 2x/2 + sin 3x/3 − …)',
+      triangleFormula: 'Triangle = (8/π²)·(sin x − sin 3x/9 + sin 5x/25 − …)'
+    },
+    orbit: { title: 'Orbits', hint: 'Drag the green arrow up or down — the planet’s starting speed.', circle: 'circular', escape: 'escape', bound: 'bound orbit (ellipse)', free: 'escapes (E ≥ 0)', year: 'yr', years: 'yr' },
+    regression: { title: 'Regression by hand', hint: 'Drag the points or tap to add new ones. The least-squares line moves instantly.', residuals: 'Residuals', need: 'Add at least 2 points with different x.' },
+    kmeans: { title: 'k-means step by step', hint: 'Press “Step”: points join the nearest centre, centres move to their mean. Tap to add a point.', read: 'Iteration {it} · inertia {inertia}', converged: 'converged' },
+    knn: { title: 'k nearest neighbours', hint: 'Drag the yellow point. It gets the class with the majority among its k nearest.', map: 'Map', vote: 'Votes', blue: 'blue class', red: 'red class' },
+    'nn-train': { title: 'A neural network learns', hint: 'A 2-H-1 network learns the class boundary live. Try 1 hidden neuron on XOR.', xor: 'XOR', circle: 'circle', spiral: 'spiral', hidden: 'Hidden: {n}', read: 'Epoch {e} · loss {loss} · accuracy {acc}%' }
+  },
+  cheat: {
+    nav: 'Cheat sheet', title: 'Python cheat sheet', intro: 'The essentials of Python on one page. Open any example in the Playground with ▶.',
+    copy: 'Copy', open: 'Open in the Playground', copied: 'Copied!'
+  },
+  search: {
+    open: 'Search (Ctrl+K)', placeholder: 'Search a lesson, topic, function…', empty: 'Nothing found for “{q}”.', hint: 'Try: “recursion”, “sqlite”, “xor”, “gradient”',
+    inTheory: 'in the theory', mission: 'mission', lab: 'lab'
+  },
   ach: {
     first_run: { t: 'First step', d: 'Run your first Python program.' },
     first_error: { t: 'Learn from mistakes', d: 'See your first error (every programmer makes them!).' },

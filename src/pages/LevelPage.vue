@@ -14,6 +14,9 @@
 
     <div v-if="!game.isLevelUnlocked(world.id, level.id)" class="locked-panel">
       {{ t('level.locked') }}
+      <div v-if="prevLevel" class="q-mt-md">
+        <q-btn unelevated rounded no-caps color="secondary" text-color="dark" icon="arrow_back" :label="`${prevLevel.emoji} ${prevLevel.title}`" :to="`/level/${world.id}/${prevLevel.id}`" />
+      </div>
     </div>
 
     <template v-else>
@@ -28,7 +31,7 @@
       <div class="q-mt-md">
         <section v-if="tab === 'theory'" class="tab-section">
           <div class="panel-card">
-            <MdView :text="level.theory" />
+            <MdView :text="level.theory" :labs="labs" />
             <div class="source-note">{{ t('level.sourceNote', { src: level.source }) }}</div>
           </div>
           <div class="text-right q-mt-md">
@@ -137,6 +140,7 @@ import { getWorld, levelKey, questionId } from '@/content'
 import { useGameStore, HINT_COST, SOLUTION_COST, PRACTICE_SOLUTION_COST, PRACTICE_XP } from '@/stores/game'
 import { confetti } from '@/services/fx'
 import MdView from '@/components/MdView.vue'
+import { labsFor } from '@/labs/registry'
 import CodeRunner from '@/components/CodeRunner.vue'
 import QuizBox from '@/components/QuizBox.vue'
 
@@ -147,6 +151,13 @@ const game = useGameStore()
 const { t, locale } = useI18n()
 const world = computed(() => getWorld(route.params.worldId, locale.value))
 const level = computed(() => world.value?.levels.find((l) => l.id === route.params.levelId))
+const labs = computed(() => labsFor(route.params.worldId, route.params.levelId))
+// the mission to finish first when this one is still locked
+const prevLevel = computed(() => {
+  const ls = world.value?.levels || []
+  const i = ls.findIndex((l) => l.id === route.params.levelId)
+  return i > 0 ? ls[i - 1] : null
+})
 const index = computed(() => world.value.levels.indexOf(level.value))
 const nextLevel = computed(() => world.value.levels[index.value + 1])
 const prog = computed(() => game.progress[levelKey(world.value.id, level.value.id)] || { stars: 0, quizBest: 0, hintsUsed: 0 })

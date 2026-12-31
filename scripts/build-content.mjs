@@ -10,6 +10,7 @@ import data from '../src/content/data.js'
 import ai from '../src/content/ai.js'
 import bugs from '../src/content/bugs.js'
 import playground from '../src/content/playground.js'
+import cheatsheet from '../src/content/cheatsheet.js'
 import xPython from '../src/content/extra/python.js'
 import xMath from '../src/content/extra/math.js'
 import xPhysics from '../src/content/extra/physics.js'
@@ -52,7 +53,8 @@ const raw = {
     assemble(ai, xAi, pAi)
   ],
   bugs,
-  playground
+  playground,
+  cheatsheet
 }
 const builtAt = new Date().toISOString()
 mkdirSync('src/content/generated', { recursive: true })
